@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yami</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111114">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f3f3f1;--card:#fff;--ink:#17171a;--mut:#6b6b70;--line:#e7e7e3;--acc:#111114;--blue:#2f6fde;--red:#c0362c;--ok:#1f7a45;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05)}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#1b1b1f,#111114);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header h1{font-size:16px;font-weight:600;margin:0;flex:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+  .logo{width:30px;height:30px;border-radius:9px;background:#fff;color:#111;display:grid;place-items:center;flex:none}
+  header button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12)}
+  header button.on{background:#fff;color:#111}
+  main{max-width:900px;margin:0 auto;padding:16px 14px 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+  .ic{width:18px;height:18px;vertical-align:-3px;flex:none}
+  nav.tabs{display:none}
+  @media(max-width:600px){
+    header .nav{display:none}
+    nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+    nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:6px 0}
+    nav.tabs button.on{color:var(--ink);font-weight:600}
+    nav.tabs .ic{width:22px;height:22px}
+    main{padding-bottom:90px}
+    #toast{bottom:86px!important}
+  }
+  .avatar{width:38px;height:38px;border-radius:50%;background:#ecebe6;color:#333;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .stat{background:#f6f6f3;border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mut)}
+  .stat b{color:var(--ink);font-size:15px;margin-right:3px}
+  h2{font-size:20px;margin:0 0 8px;letter-spacing:-.015em;font-weight:700}
+  h3{font-size:13px;margin:14px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  button,.btn{font:inherit;font-weight:500;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:transform .08s,background .15s}
+  button:active{transform:scale(.97)}
+  button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+  button.danger{color:var(--red);border-color:#e9c6c3}
+  button.small{padding:5px 10px;font-size:13px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid #d9d9d4;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+  input:focus,textarea:focus,select:focus{outline:0;border-color:#111;box-shadow:0 0 0 3px rgba(17,17,20,.08)}
+  textarea{min-height:90px;resize:vertical}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .search{font-size:18px;padding:14px 16px 14px 44px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center;border-radius:12px}
+  .item{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .item:last-child{border-bottom:0}
+  .item:hover{background:#fafaf8;border-radius:10px}
+  .plate{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:13px;border:2px solid #111;border-left:9px solid #1f4fbf;border-radius:5px;padding:1px 7px;background:#fff;white-space:nowrap;letter-spacing:.05em}
+  .mut{color:var(--mut);font-size:13px}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px}
+  .kv div:nth-child(odd){color:var(--mut)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:6px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--mut);font-weight:600}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .items input,.items select{padding:7px 8px}
+  .total{font-size:18px;font-weight:700;text-align:right;margin-top:10px}
+  .empty{color:var(--mut);padding:10px 4px}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.2);font-weight:500}
+  #loading{position:fixed;inset:0;background:rgba(244,244,242,.7);display:flex;align-items:center;justify-content:center;z-index:30;font-weight:600}
+  .hist{border-left:3px solid #111;padding:4px 0 4px 12px;margin:12px 0;cursor:pointer;border-radius:0 8px 8px 0}
+  .hist:hover{background:#fafaf8}
+  .pre{white-space:pre-wrap}
+  a{color:inherit}
+
+  .cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .cal-nav h2{flex:1;margin:0;text-transform:capitalize}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cal .dn{font-size:12px;color:var(--mut);text-align:center;padding:2px 0}
+  .cal button{padding:6px 0 4px;min-height:48px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px}
+  .cal button.out{opacity:.35}
+  .cal button.td{border:2px solid #111;font-weight:700}
+  .cal button.has{background:#f7f8fc}
+  .cal button.sel{background:#111;color:#fff;border-color:#111}
+  .dots{display:flex;gap:3px;height:6px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#2f6fde}
+  .dots i.done{background:#b9b9b4}
+  .dots i.late{background:var(--red)}
+  .sel .dots i{background:#fff}
+  .ev{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .ev:last-child{border-bottom:0}
+  .ev .tick{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid #999;background:#fff;padding:0;font-size:15px;line-height:1}
+  .ev.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+  .ev.done .t{text-decoration:line-through;color:var(--mut)}
+  .ev .body{flex:1;cursor:pointer;min-width:0}
+  .ev .time{font-weight:700;white-space:nowrap}
+  .tag{font-size:11px;font-weight:500;border-radius:20px;padding:2px 9px;background:#eef2fb;color:#2f4f8f;white-space:nowrap}
+  .tag.late{background:#fbeaea;color:var(--red)}
+  .pick{position:relative}
+  .sugg{position:absolute;left:0;right:0;top:100%;z-index:6;background:#fff;border:1px solid #cfcfca;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);max-height:300px;overflow:auto}
+  .sugg div{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .sugg div:hover{background:#f4f4f2}
+  .chip{display:inline-flex;gap:8px;align-items:center;background:#f0f0ec;border-radius:8px;padding:8px 10px;margin-top:6px}
+  .chip button{padding:2px 8px}
+  .seg{display:inline-flex;background:#efefeb;border-radius:10px;padding:3px}
+  .seg button{border:0;background:none;padding:6px 12px;font-size:13px}
+  .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .qa{display:flex;gap:8px}
+  .qa input{flex:1}
+  .qa-prev{margin-top:8px;font-size:13px;color:var(--mut);min-height:20px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .qa-prev .tag{font-size:12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chips button{padding:6px 11px;font-size:13px;border-radius:999px}
+  .chips button.on{background:#111;color:#fff;border-color:#111}
+  .day-h{display:flex;align-items:baseline;gap:8px;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-h b{font-size:15px}
+  .day-h.today b{color:var(--blue)}
+  .ev .mv{flex:none;font-size:12px;padding:4px 9px}
+  .oid{font-weight:600;font-size:13px;background:#f0f0ec;border-radius:6px;padding:2px 8px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+  .ev.pz{flex-direction:column;align-items:stretch;gap:8px}
+  .tag.wyc{background:#fff3d6;color:#8a5a00;margin-left:6px;vertical-align:middle}
+  .tag.st{background:#e9f6ee;color:#1f6b3f}
+  .saldo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .saldo div{background:#f6f6f3;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}
+  .saldo b{display:block;font-size:16px;color:var(--ink)}
+  .saldo .due b{color:var(--red)}
+  .msgbtn{font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:#fff;white-space:nowrap}
+  .pm-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr auto;gap:4px;margin-bottom:4px}
+  .pm-row input,.pm-row select{padding:7px 6px;font-size:14px}
+  @media(max-width:600px){.pm-row{grid-template-columns:1fr 1fr 1fr}.pm-row .pm_o{grid-column:1/-1}}
+  button.sync{position:relative;padding:6px 10px}
+  button.sync i{position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#888}
+  button.sync[data-st=ok] i{background:#3ccf6e}
+  button.sync[data-st=todo] i{background:#f5a524}
+  button.sync[data-st=busy] i{background:#5aa2ff;animation:pl 1s infinite}
+  @keyframes pl{50%{opacity:.3}}
+  .photos .empty{grid-column:1/-1}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+  .ph{aspect-ratio:1;border-radius:10px;background:#eee center/cover no-repeat;cursor:pointer;display:grid;place-items:center;color:#999}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px}
+  .lightbox img{max-width:100%;max-height:78vh;object-fit:contain;margin:0 auto;border-radius:8px}
+  .lightbox .row{max-width:700px;width:100%;margin:0 auto}
+  label.btn{display:inline-block;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-weight:500}
+  .big{font-size:34px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+  .bars{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;height:170px;align-items:end;padding-top:18px}
+  .bar{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+  .bar i{display:block;width:100%;max-width:44px;background:#d9d9d4;border-radius:6px 6px 2px 2px}
+  .bar.on i{background:#111}
+  .bar .bv{font-size:11px;white-space:nowrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr}}
+  @media(max-width:600px){.item-row{flex-wrap:wrap!important;padding-bottom:8px;border-bottom:1px dashed var(--line)}.item-row .i_n{flex:1 1 100%!important}}
+  mark{background:#fff1a8;border-radius:3px;padding:0 1px}
+  label.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;margin-top:14px}
+  label.chk input{width:auto}
+
+  /* ---------- Wydruk ---------- */
+  #print{display:none}
+  .doc{background:#fff;color:#000;max-width:800px;margin:0 auto;padding:28px;font-size:13px}
+  .doc h1{font-size:20px;margin:0}
+  .doc .top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:14px}
+  .doc .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .doc .box{border:1px solid #999;border-radius:4px;padding:8px 10px}
+  .doc .box b{display:block;font-size:11px;text-transform:uppercase;color:#444;margin-bottom:4px}
+  .doc table th,.doc table td{border:1px solid #999;padding:5px 6px}
+  .doc table th{background:#eee;color:#000}
+  .doc .sign{display:flex;justify-content:space-between;margin-top:60px;gap:40px}
+  .doc .sign div{flex:1;border-top:1px solid #000;text-align:center;padding-top:4px;font-size:11px}
+  @media print{
+    body{background:#fff}
+    header,main,#toast,#loading{display:none!important}
+    #print{display:block!important}
+    .doc{padding:0;max-width:none}
+    @page{margin:14mm}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="go('home')"><span class="logo" style="font-weight:800;font-size:16px">Y</span><span id="title">Yami</span></h1>
+  <button id="syncBtn" class="small sync" data-st="off" onclick="sync(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.6 12.6 3.5 3.5 0 0 0 6.5 19z"/></svg><i></i></button>
+  <span class="nav row" style="gap:6px;flex-wrap:nowrap">
+  <button class="small" data-tab="home" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> Szukaj</button>
+  <button class="small" data-tab="podsumowanie" onclick="go('podsumowanie')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Podsumowanie</button>
+  <button class="small" data-tab="kalendarz" onclick="go('kalendarz')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Kalendarz</button>
+  <button class="small" data-tab="ustawienia" onclick="go('ustawienia')" title="Ustawienia"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
+</header>
+<main id="app"></main>
+<nav class="tabs">
+  <button data-tab="home" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Szukaj</button>
+  <button data-tab="kalendarz" onclick="go('kalendarz')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendarz</button>
+  <button data-tab="podsumowanie" onclick="go('podsumowanie')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Podsumowanie</button>
+  <button data-tab="ustawienia" onclick="go('ustawienia')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ustawienia</button>
+</nav>
+<div id="print"></div>
+<div id="toast"></div>
+<div id="loading">Ładowanie…</div>
+
+<script>
+/* ================= Połączenie z Google ================= */
+/* ================= Konfiguracja ================= */
+// Wklej tutaj Client ID z Google Cloud (OAuth, typ "Aplikacja internetowa").
+// Bez niego program działa normalnie, tylko bez synchronizacji z Google Drive.
+const GOOGLE_CLIENT_ID = '';
+
+/* ================= Lokalna baza (IndexedDB) ================= */
+const TABLES = ['Klienci', 'Pojazdy', 'Naprawy', 'Kalendarz', 'Przechowalnia', 'Zdjecia'];
+let idb = null;
+const now = () => new Date().toISOString();
+const uuid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+function dbInit() {
+  if (idb) return Promise.resolve(idb);
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('yami', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      TABLES.forEach(t => { if (!d.objectStoreNames.contains(t)) d.createObjectStore(t, { keyPath: 'id' }); });
+      ['meta', 'blobs'].forEach(t => { if (!d.objectStoreNames.contains(t)) d.createObjectStore(t); });
+    };
+    r.onsuccess = () => { idb = r.result; res(idb); };
+    r.onerror = () => rej(r.error || new Error('Nie można otworzyć bazy danych'));
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = idb.transaction(store, mode), s = t.objectStore(store);
+    let out; const r = fn(s);
+    if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => res(out);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Błąd zapisu'));
+  });
+}
+const dbAll = t => tx(t, 'readonly', s => s.getAll());
+const dbGet = (t, id) => tx(t, 'readonly', s => s.get(id));
+const dbPut = (t, o) => tx(t, 'readwrite', s => s.put(o));
+const dbPutMany = (t, arr) => tx(t, 'readwrite', s => { arr.forEach(o => s.put(o)); });
+const metaGet = k => tx('meta', 'readonly', s => s.get(k));
+const metaSet = (k, v) => tx('meta', 'readwrite', s => s.put(v, k));
+const blobGet = k => tx('blobs', 'readonly', s => s.get(k));
+const blobSet = (k, v) => tx('blobs', 'readwrite', s => s.put(v, k));
+const blobDel = k => tx('blobs', 'readwrite', s => s.delete(k));
+const alive = arr => arr.filter(x => !x.deleted);
+
+/* ---------- API (te same funkcje co w wersji Google Sheets) ---------- */
+const LOCAL = {
+  async apiGetAll() {
+    const [k, p, n, c, o, ust] = await Promise.all(['Klienci', 'Pojazdy', 'Naprawy', 'Kalendarz', 'Przechowalnia'].map(dbAll).concat([metaGet('ust')]));
+    const u = Object.assign({}, ust || {}); delete u.updatedAt;
+    return JSON.stringify({ klienci: alive(k), pojazdy: alive(p), naprawy: alive(n), kalendarz: alive(c), przechowalnia: alive(o), ust: u });
+  },
+  async apiSave(name, json) {
+    if (TABLES.indexOf(name) < 0) throw new Error('Nieznana tabela');
+    const obj = JSON.parse(json);
+    if (!obj.id) {
+      obj.id = uuid(); obj.utworzono = now();
+      if (name === 'Naprawy') obj.numer = await nextNumber(obj.data);
+    }
+    obj.updatedAt = now(); delete obj.deleted;
+    await dbPut(name, obj); markDirty();
+    return JSON.stringify(obj);
+  },
+  async apiDelete(name, id) {
+    const kill = async (t, ids) => { if (!ids.length) return; const all = await dbAll(t);
+      await dbPutMany(t, all.filter(x => ids.indexOf(x.id) >= 0).map(x => Object.assign(x, { deleted: true, updatedAt: now() }))); };
+    if (name === 'Klienci') {
+      const ps = alive(await dbAll('Pojazdy')).filter(p => p.klientId === id).map(p => p.id);
+      const ns = alive(await dbAll('Naprawy')).filter(n => n.klientId === id || ps.indexOf(n.pojazdId) >= 0).map(n => n.id);
+      const os = alive(await dbAll('Przechowalnia')).filter(o => o.klientId === id).map(o => o.id);
+      await kill('Naprawy', ns); await kill('Pojazdy', ps); await kill('Przechowalnia', os); await kill('Klienci', [id]);
+    } else if (name === 'Pojazdy') {
+      await kill('Naprawy', alive(await dbAll('Naprawy')).filter(n => n.pojazdId === id).map(n => n.id));
+      await kill('Pojazdy', [id]);
+    } else await kill(name, [id]);
+    markDirty(); return true;
+  },
+  async apiSaveSettings(json) {
+    const u = JSON.parse(json); u.updatedAt = now();
+    await metaSet('ust', u); markDirty(); return true;
+  },
+  async apiUploadPhoto(naprawaId, b64) {
+    const n = await dbGet('Naprawy', naprawaId); if (!n) throw new Error('Nie znaleziono wpisu');
+    const id = uuid();
+    await blobSet(id, b64);
+    await dbPut('Zdjecia', { id, naprawaId, driveId: '', updatedAt: now() });
+    let l = []; try { l = JSON.parse(n.zdjecia || '[]'); } catch (e) {}
+    l.push(id); n.zdjecia = JSON.stringify(l); n.updatedAt = now();
+    await dbPut('Naprawy', n); markDirty();
+    return JSON.stringify(n);
+  },
+  async apiGetPhoto(id) {
+    let b = await blobGet(id);
+    if (b) return b;
+    const z = await dbGet('Zdjecia', id);
+    if (z && z.driveId && gTokenOk()) { b = await driveDownloadB64(z.driveId); await blobSet(id, b); return b; }
+    throw new Error('Zdjęcie jest na innym urządzeniu – zsynchronizuj z Google');
+  },
+  async apiDeletePhoto(naprawaId, id) {
+    const z = await dbGet('Zdjecia', id);
+    if (z) await dbPut('Zdjecia', Object.assign(z, { deleted: true, updatedAt: now() }));
+    await blobDel(id);
+    const n = await dbGet('Naprawy', naprawaId);
+    let l = []; try { l = JSON.parse(n.zdjecia || '[]'); } catch (e) {}
+    n.zdjecia = JSON.stringify(l.filter(x => x !== id)); n.updatedAt = now();
+    await dbPut('Naprawy', n); markDirty();
+    return JSON.stringify(n);
+  }
+};
+async function nextNumber(ds) {
+  const y = (ds || '').slice(0, 4) || String(new Date().getFullYear());
+  let max = 0;
+  alive(await dbAll('Naprawy')).forEach(n => { const m = String(n.numer).match(/^(\d+)\/(\d{4})$/); if (m && m[2] === y) max = Math.max(max, Number(m[1])); });
+  return (max + 1) + '/' + y;
+}
+async function api(fn, ...args) { await dbInit(); return LOCAL[fn](...args); }
+
+/* ---------- Eksport / import / scalanie ---------- */
+async function exportAll() {
+  const out = { app: 'yami', version: 1, exported: now(), tables: {} };
+  for (const t of TABLES) out.tables[t] = await dbAll(t);
+  out.ust = (await metaGet('ust')) || {};
+  return out;
+}
+function mergeData(a, b) {
+  const out = { app: 'yami', version: 1, exported: now(), tables: {} };
+  TABLES.forEach(t => {
+    const m = {};
+    ((a.tables || {})[t] || []).forEach(r => { m[r.id] = r; });
+    ((b.tables || {})[t] || []).forEach(r => { const c = m[r.id]; if (!c || String(r.updatedAt || '') > String(c.updatedAt || '')) m[r.id] = r; });
+    out.tables[t] = Object.values(m);
+  });
+  const ua = a.ust || {}, ub = b.ust || {};
+  out.ust = String(ub.updatedAt || '') > String(ua.updatedAt || '') ? ub : ua;
+  return out;
+}
+async function importAll(data) {
+  for (const t of TABLES) if ((data.tables || {})[t]) await dbPutMany(t, data.tables[t]);
+  if (data.ust && Object.keys(data.ust).length) await metaSet('ust', data.ust);
+}
+async function downloadBackup() {
+  const data = await exportAll();
+  data.blobs = {};
+  for (const z of alive(data.tables.Zdjecia || [])) { const b = await blobGet(z.id); if (b) data.blobs[z.id] = b; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = 'yami-kopia-' + today() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  await metaSet('lastFileBackup', now());
+  toast('Kopia zapisana w Pobranych');
+}
+async function uploadBackupFile(file) {
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== 'yami' || !data.tables) throw new Error('To nie jest kopia programu Yami');
+    if (!confirm('Wczytać kopię z ' + (data.exported || '').slice(0, 10) + '? Dane zostaną połączone z obecnymi (nowsze wersje wygrywają).')) return;
+    busy(true);
+    const merged = mergeData(await exportAll(), data);
+    await importAll(merged);
+    for (const k in (data.blobs || {})) await blobSet(k, data.blobs[k]);
+    markDirty(); await load(); toast('Kopia wczytana');
+  } catch (e) { fail(e); }
+}
+
+/* ================= Google Drive ================= */
+let gTok = '', gTokExp = 0, gClient = null, syncing = false, dirty = false, syncTimer = null;
+const gConfigured = () => !!GOOGLE_CLIENT_ID;
+const gTokenOk = () => gTok && Date.now() < gTokExp - 60000;
+function gToken() {
+  return new Promise((res, rej) => {
+    if (gTokenOk()) return res(gTok);
+    if (!gConfigured()) return rej(new Error('Synchronizacja z Google nie jest skonfigurowana.'));
+    if (!(window.google && google.accounts && google.accounts.oauth2)) return rej(new Error('Brak połączenia z Google – sprawdź internet.'));
+    if (!gClient) gClient = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file', callback: () => {} });
+    gClient.callback = r => {
+      if (r && r.access_token) { gTok = r.access_token; gTokExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; metaSet('gConnected', true); res(gTok); }
+      else rej(new Error('Nie udało się połączyć z Google.'));
+    };
+    gClient.error_callback = e => rej(new Error((e && e.type === 'popup_closed') ? 'Okno logowania zamknięte.' : 'Nie udało się połączyć z Google.'));
+    gClient.requestAccessToken({ prompt: '' });
+  });
+}
+async function gFetch(url, opts) {
+  opts = opts || {};
+  const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + gTok }, opts.headers || {}) }));
+  if (r.status === 401) { gTok = ''; throw new Error('Sesja Google wygasła – kliknij „Synchronizuj” jeszcze raz.'); }
+  if (!r.ok) throw new Error('Google Drive: błąd ' + r.status);
+  return r;
+}
+const DRV = 'https://www.googleapis.com/drive/v3/files', UPL = 'https://www.googleapis.com/upload/drive/v3/files';
+const q = s => encodeURIComponent(s);
+async function driveFind(name, parent, folder) {
+  let qs = "name='" + name.replace(/'/g, "\\'") + "' and trashed=false";
+  if (parent) qs += " and '" + parent + "' in parents";
+  if (folder) qs += " and mimeType='application/vnd.google-apps.folder'";
+  const r = await (await gFetch(DRV + '?q=' + q(qs) + '&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc')).json();
+  return (r.files || [])[0] || null;
+}
+async function driveFolder(name, parent, key) {
+  const cached = await metaGet(key);
+  if (cached) return cached;
+  let f = await driveFind(name, parent, true);
+  if (!f) f = await (await gFetch(DRV + '?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder', parents: parent ? [parent] : undefined }) })).json();
+  await metaSet(key, f.id); return f.id;
+}
+async function driveCreate(name, parent, body, mime) {
+  const bd = 'yami' + Date.now();
+  const meta = JSON.stringify({ name, parents: [parent] });
+  const isB64 = mime === 'image/jpeg';
+  const payload = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + bd + '\r\nContent-Type: ' + mime +
+    (isB64 ? '\r\nContent-Transfer-Encoding: base64' : '') + '\r\n\r\n' + body + '\r\n--' + bd + '--';
+  return (await gFetch(UPL + '?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: payload })).json();
+}
+async function driveUpdate(id, body) {
+  return (await gFetch(UPL + '/' + id + '?uploadType=media&fields=id', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body })).json();
+}
+async function driveDownloadB64(id) {
+  const buf = await (await gFetch(DRV + '/' + id + '?alt=media')).arrayBuffer();
+  let s = ''; const b = new Uint8Array(buf);
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/* ---------- Synchronizacja ---------- */
+function markDirty() {
+  dirty = true; syncUI();
+  clearTimeout(syncTimer);
+  if (gTokenOk()) syncTimer = setTimeout(() => sync(false), 4000);
+}
+async function sync(interactive) {
+  if (syncing) return;
+  if (!gConfigured()) { if (interactive) alert('Synchronizacja z Google nie jest jeszcze skonfigurowana w tym programie.'); return; }
+  if (!navigator.onLine) { if (interactive) toast('Brak internetu – dane są zapisane na tym urządzeniu'); return; }
+  syncing = true; syncUI();
+  try {
+    if (!gTokenOk()) { if (!interactive) throw new Error('skip'); await gToken(); }
+    const folder = await driveFolder('Yami – dane', null, 'drvFolder');
+    const photos = await driveFolder('Zdjęcia', folder, 'drvPhotos');
+    const fileMeta = await driveFind('yami-dane.json', folder);
+    const remote = fileMeta ? await (await gFetch(DRV + '/' + fileMeta.id + '?alt=media')).json() : { tables: {} };
+    const merged = mergeData(await exportAll(), remote);
+    // zdjęcia: wyślij nowe z tego urządzenia
+    for (const z of merged.tables.Zdjecia) {
+      if (z.deleted || z.driveId) continue;
+      const b = await blobGet(z.id); if (!b) continue;
+      const f = await driveCreate('zdjecie-' + z.id + '.jpg', photos, b, 'image/jpeg');
+      z.driveId = f.id; z.updatedAt = now();
+    }
+    await importAll(merged);
+    const body = JSON.stringify(merged);
+    if (fileMeta) await driveUpdate(fileMeta.id, body); else await driveCreate('yami-dane.json', folder, body, 'application/json');
+    // kopia dzienna (ostatnie 30 dni)
+    if ((await metaGet('lastDriveBackup')) !== today()) {
+      const kopie = await driveFolder('Kopie', folder, 'drvBackups');
+      if (!(await driveFind('yami-kopia-' + today() + '.json', kopie))) await driveCreate('yami-kopia-' + today() + '.json', kopie, body, 'application/json');
+      const list = await (await gFetch(DRV + '?q=' + q("'" + kopie + "' in parents and trashed=false") + '&fields=files(id,name)&orderBy=name desc&pageSize=100')).json();
+      for (const f of (list.files || []).slice(30)) await gFetch(DRV + '/' + f.id, { method: 'DELETE' }).catch(() => {});
+      await metaSet('lastDriveBackup', today());
+    }
+    await metaSet('lastSync', now());
+    dirty = false;
+    const cur = JSON.stringify(view);
+    await load(true);
+    if (JSON.stringify(view) === cur) render();
+    if (interactive) toast('Zsynchronizowano z Google ✓');
+  } catch (e) {
+    if (e.message !== 'skip') { if (interactive) alert(e.message); else console.warn(e); }
+  } finally { syncing = false; syncUI(); }
+}
+async function syncUI() {
+  const b = document.getElementById('syncBtn'); if (!b) return;
+  const st = !gConfigured() ? 'off' : syncing ? 'busy' : (dirty || !gTokenOk()) ? 'todo' : 'ok';
+  b.dataset.st = st;
+  b.title = { off: 'Dane tylko na tym urządzeniu', busy: 'Synchronizuję…', todo: 'Kliknij, aby zsynchronizować z Google', ok: 'Zsynchronizowano' }[st];
+  const box = document.getElementById('syncInfo');
+  if (box) {
+    const ls = await metaGet('lastSync'), lf = await metaGet('lastFileBackup');
+    box.innerHTML = `<div class="kv"><div>Dane</div><div>zapisane na tym urządzeniu</div>
+      <div>Google Drive</div><div>${!gConfigured() ? 'nie skonfigurowano' : gTokenOk() ? 'połączono' : 'niepołączono (kliknij „Synchronizuj”)'}</div>
+      <div>Ostatnia synchronizacja</div><div>${ls ? new Date(ls).toLocaleString('pl-PL') : '—'}</div>
+      <div>Kopia w pliku</div><div>${lf ? new Date(lf).toLocaleString('pl-PL') : '—'}</div></div>`;
+  }
+}
+window.addEventListener('online', () => { if (dirty && gTokenOk()) sync(false); });
+
+
+/* ================= Stan ================= */
+let D = { klienci: [], pojazdy: [], naprawy: [], kalendarz: [], przechowalnia: [], ust: {} };
+let view = { name: 'home' };
+let query = '';
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').toUpperCase().replace(/[\s\-]/g, '');
+const money = n => (Number(n) || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const fmtDate = d => d ? d.split('-').reverse().join('.') : '';
+const $ = id => document.getElementById(id);
+const klient = id => D.klienci.find(k => k.id === id);
+const pojazd = id => D.pojazdy.find(p => p.id === id);
+const naprawa = id => D.naprawy.find(n => n.id === id);
+const pozycje = n => { try { return JSON.parse(n.pozycje || '[]'); } catch (e) { return []; } };
+const carName = p => B().desc.map(k => p[k]).filter(Boolean).join(' ');
+/* ================= Branże (szablony programu) ================= */
+const BRANZE = {
+  warsztat: { nazwa: 'Warsztat samochodowy / wulkanizacja', obj: 'Pojazd', objs: 'Pojazdy', objAcc: 'pojazd', objGen: 'pojazdów', plate: true,
+    rec: 'Naprawa', recs: 'Naprawy', recNew: 'Nowa naprawa', recGen: 'napraw', recAcc: 'naprawę', km: 'Przebieg', kmUnit: 'km',
+    f: [{ k: 'rejestracja', l: 'Nr rejestracyjny', ph: 'np. KNT 12345', up: 1 }, { k: 'marka', l: 'Marka' }, { k: 'model', l: 'Model' }, { k: 'rok', l: 'Rok produkcji', t: 'number' }, { k: 'vin', l: 'VIN', up: 1 }, { k: 'silnik', l: 'Silnik', ph: 'np. 1.9 TDI 105 KM' }],
+    desc: ['marka', 'model', 'rok'], search: 'Rejestracja, nazwisko, telefon, VIN lub naprawa…', qa: 'jutro 10:00 KNT12345 rozrząd',
+    opisPh: 'np. Wymiana oleju i filtrów, wymiana klocków hamulcowych przód', uwagiPh: 'np. Następna wymiana oleju za 15 000 km.', part: 'Część', parts: 'części', items: 'Części i usługi',
+    photo: 'Zrób zdjęcie przy przyjęciu auta – stan, uszkodzenia, licznik.', odbior: 'odbiór pojazdu',
+    tpl: [{ nazwa: 'Wymiana oleju i filtrów', opis: 'Wymiana oleju silnikowego i filtrów', pozycje: [{ nazwa: 'Olej silnikowy', typ: 'Część', ilosc: 1, cena: '' },{ nazwa: 'Filtr oleju', typ: 'Część', ilosc: 1, cena: '' },{ nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Klocki hamulcowe przód', opis: 'Wymiana klocków hamulcowych przód', pozycje: [{ nazwa: 'Klocki hamulcowe przód', typ: 'Część', ilosc: 1, cena: '' },{ nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Diagnostyka komputerowa', opis: 'Diagnostyka komputerowa – odczyt i kasowanie błędów', pozycje: [{ nazwa: 'Diagnostyka komputerowa', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Wymiana opon (sezonowa)', opis: 'Sezonowa wymiana kół z wyważeniem', pozycje: [{ nazwa: 'Wymiana i wyważenie kół', typ: 'Usługa', ilosc: 4, cena: '' }] }] },
+  serwis: { nazwa: 'Serwis urządzeń / maszyn (kotły, pompy ciepła, maszyny, piły, quady)', obj: 'Urządzenie', objs: 'Urządzenia', objAcc: 'urządzenie', objGen: 'urządzeń', plate: false,
+    rec: 'Serwis', recs: 'Serwisy', recNew: 'Nowy serwis', recGen: 'serwisów', recAcc: 'serwis', km: 'Licznik', kmUnit: 'mth',
+    f: [{ k: 'rejestracja', l: 'Nazwa / oznaczenie', ph: 'np. Kocioł Viessmann – kotłownia' }, { k: 'marka', l: 'Marka' }, { k: 'model', l: 'Model' }, { k: 'rok', l: 'Rok produkcji / montażu', t: 'number' }, { k: 'vin', l: 'Nr seryjny', up: 1 }, { k: 'silnik', l: 'Miejsce / parametry', ph: 'np. Tylmanowa 45, 24 kW' }],
+    desc: ['marka', 'model', 'rok'], search: 'Nazwisko, telefon, urządzenie, nr seryjny lub serwis…', qa: 'jutro 9:00 Kowalski przegląd kotła',
+    opisPh: 'np. Przegląd okresowy, czyszczenie wymiennika, wymiana uszczelek', uwagiPh: 'np. Następny przegląd za 12 miesięcy.', part: 'Część', parts: 'części', items: 'Części i usługi',
+    photo: 'Zrób zdjęcie tabliczki znamionowej i stanu urządzenia.', odbior: 'odbiór urządzenia',
+    tpl: [{ nazwa: 'Przegląd okresowy', opis: 'Przegląd okresowy urządzenia', pozycje: [{ nazwa: 'Przegląd', typ: 'Usługa', ilosc: 1, cena: '' },{ nazwa: 'Dojazd', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Czyszczenie', opis: 'Czyszczenie i konserwacja', pozycje: [{ nazwa: 'Czyszczenie', typ: 'Usługa', ilosc: 1, cena: '' },{ nazwa: 'Środki czyszczące', typ: 'Część', ilosc: 1, cena: '' }] }, { nazwa: 'Naprawa z częściami', opis: 'Naprawa – wymiana części', pozycje: [{ nazwa: 'Część zamienna', typ: 'Część', ilosc: 1, cena: '' },{ nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' },{ nazwa: 'Dojazd', typ: 'Usługa', ilosc: 1, cena: '' }] }] },
+  elektryk: { nazwa: 'Elektryk / instalator / hydraulik', obj: 'Instalacja', objs: 'Instalacje', objAcc: 'instalację', objGen: 'instalacji', plate: false,
+    rec: 'Zlecenie', recs: 'Zlecenia', recNew: 'Nowe zlecenie', recGen: 'zleceń', recAcc: 'zlecenie', km: '', kmUnit: '',
+    f: [{ k: 'rejestracja', l: 'Adres instalacji', ph: 'np. Ochotnica Górna 120' }, { k: 'marka', l: 'Rodzaj obiektu', ph: 'dom, firma, gospodarstwo' }, { k: 'model', l: 'Rozdzielnica / zabezpieczenia', ph: 'np. 3 x B16, RCD 30mA' }, { k: 'rok', l: 'Rok wykonania', t: 'number' }, { k: 'vin', l: 'Nr licznika / PPE' }, { k: 'silnik', l: 'Moc przyłączeniowa', ph: 'np. 14 kW' }],
+    desc: ['marka', 'model'], search: 'Nazwisko, telefon, adres lub zlecenie…', qa: 'jutro 8:00 Kowalski pomiary',
+    opisPh: 'np. Wymiana rozdzielnicy, montaż 6 gniazd, pomiary instalacji', uwagiPh: 'np. Zalecana wymiana starej instalacji w piwnicy.', part: 'Materiał', parts: 'materiały', items: 'Materiały i usługi',
+    photo: 'Zrób zdjęcie rozdzielnicy i instalacji przed zakryciem.', odbior: 'odbiór prac',
+    tpl: [{ nazwa: 'Pomiary elektryczne', opis: 'Pomiary instalacji elektrycznej z protokołem', pozycje: [{ nazwa: 'Pomiary i protokół', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Montaż gniazd / punktów', opis: 'Montaż gniazd i punktów elektrycznych', pozycje: [{ nazwa: 'Gniazdo / punkt', typ: 'Usługa', ilosc: 1, cena: '' },{ nazwa: 'Materiał', typ: 'Materiał', ilosc: 1, cena: '' }] }, { nazwa: 'Wymiana rozdzielnicy', opis: 'Wymiana rozdzielnicy', pozycje: [{ nazwa: 'Rozdzielnica', typ: 'Materiał', ilosc: 1, cena: '' },{ nazwa: 'Zabezpieczenia', typ: 'Materiał', ilosc: 1, cena: '' },{ nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Usuwanie awarii', opis: 'Usunięcie awarii', pozycje: [{ nazwa: 'Usunięcie awarii', typ: 'Usługa', ilosc: 1, cena: '' },{ nazwa: 'Dojazd', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Usługa podnośnikiem', opis: 'Praca podnośnikiem koszowym', pozycje: [{ nazwa: 'Podnośnik (godz.)', typ: 'Usługa', ilosc: 1, cena: '' }] }] },
+  stolarz: { nazwa: 'Stolarz / ekipa budowlana', obj: 'Zamówienie', objs: 'Zamówienia', objAcc: 'zamówienie', objGen: 'zamówień', plate: false,
+    rec: 'Wpis', recs: 'Prace i płatności', recNew: 'Nowy wpis', recGen: 'wpisów', recAcc: 'wpis', km: '', kmUnit: '',
+    f: [{ k: 'rejestracja', l: 'Nazwa zamówienia', ph: 'np. Schody dębowe – dom' }, { k: 'marka', l: 'Rodzaj', ph: 'schody, drzwi, stół, kuchnia' }, { k: 'model', l: 'Materiał / drewno', ph: 'np. dąb, olej' }, { k: 'rok', l: 'Termin realizacji', t: 'date' }, { k: 'vin', l: 'Wymiary' }, { k: 'silnik', l: 'Adres montażu' }],
+    desc: ['marka', 'model'], search: 'Nazwisko, telefon, zamówienie lub praca…', qa: 'pt 9:00 Kowalski pomiar schodów',
+    opisPh: 'np. Pomiar u klienta, przygotowanie materiału, montaż', uwagiPh: 'np. Klient dopłaci resztę po montażu.', part: 'Materiał', parts: 'materiały', items: 'Materiały i usługi',
+    photo: 'Zrób zdjęcie projektu, pomiaru albo gotowej pracy.', odbior: 'odbiór prac',
+    tpl: [{ nazwa: 'Pomiar u klienta', opis: 'Pomiar u klienta', pozycje: [{ nazwa: 'Pomiar i dojazd', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Zaliczka', opis: 'Wpłata zaliczki', pozycje: [{ nazwa: 'Zaliczka', typ: 'Usługa', ilosc: 1, cena: '' }] }, { nazwa: 'Materiał', opis: 'Zakup materiału', pozycje: [{ nazwa: 'Drewno / płyta', typ: 'Materiał', ilosc: 1, cena: '' },{ nazwa: 'Okucia', typ: 'Materiał', ilosc: 1, cena: '' }] }, { nazwa: 'Montaż', opis: 'Montaż u klienta', pozycje: [{ nazwa: 'Montaż', typ: 'Usługa', ilosc: 1, cena: '' },{ nazwa: 'Dojazd', typ: 'Usługa', ilosc: 1, cena: '' }] }] }
+};
+Object.assign(BRANZE.warsztat, { statusy: ['Przyjęte', 'W naprawie', 'Gotowe do odbioru', 'Wydane'], opony: true });
+Object.assign(BRANZE.serwis, { statusy: ['Przyjęte', 'W naprawie', 'Gotowe', 'Wydane'] });
+Object.assign(BRANZE.elektryk, { statusy: ['Zgłoszone', 'W trakcie', 'Zakończone'], pomiary: true, zaliczki: true });
+Object.assign(BRANZE.stolarz, { statusy: ['Pomiar', 'Projekt', 'Produkcja', 'Montaż', 'Zakończone'], zaliczki: true });
+BRANZE.serwis.tpl.unshift({ nazwa: 'Przegląd – checklista', opis: 'Przegląd okresowy:\n✓ Kontrola wizualna i szczelności\n✓ Czyszczenie\n✓ Kontrola parametrów pracy\n✓ Kontrola zabezpieczeń\n✓ Próba działania', pozycje: [{ nazwa: 'Przegląd okresowy', typ: 'Usługa', ilosc: 1, cena: '' }] });
+const B = () => BRANZE[D.ust.branza] || BRANZE.warsztat;
+const oid = (p, big) => `<span class="${B().plate ? 'plate' : 'oid'}"${big ? ' style="font-size:' + (B().plate ? 20 : 17) + 'px"' : ''}>${esc((p && p.rejestracja) || '—')}</span>`;
+
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2200); }
+function busy(on) { $('loading').style.display = on ? 'flex' : 'none'; }
+function fail(e) { busy(false); alert('Błąd: ' + (e && e.message ? e.message : e)); }
+
+async function load() {
+  busy(true);
+  try { await dbInit(); } catch (e) { busy(false); return fail(e); }
+  try { D = JSON.parse(await api('apiGetAll')); D.kalendarz = D.kalendarz || []; D.przechowalnia = D.przechowalnia || []; render(); } catch (e) { fail(e); }
+  busy(false);
+}
+
+async function save(table, obj) {
+  busy(true);
+  try {
+    const saved = JSON.parse(await api('apiSave', table, JSON.stringify(obj)));
+    const key = { Klienci: 'klienci', Pojazdy: 'pojazdy', Naprawy: 'naprawy', Kalendarz: 'kalendarz', Przechowalnia: 'przechowalnia' }[table];
+    const i = D[key].findIndex(x => x.id === saved.id);
+    if (i >= 0) D[key][i] = saved; else D[key].push(saved);
+    busy(false); toast('Zapisano');
+    return saved;
+  } catch (e) { fail(e); throw e; }
+}
+
+async function remove(table, id, msg) {
+  if (!confirm(msg)) return false;
+  busy(true);
+  try { await api('apiDelete', table, id); await load(); toast('Usunięto'); return true; }
+  catch (e) { fail(e); return false; }
+}
+
+function go(name, id, extra) { view = Object.assign({ name: name, id: id }, extra || {}); render(); window.scrollTo(0, 0); }
+
+/* ================= Widoki ================= */
+function render() {
+  $('title').textContent = D.ust.nazwa || 'Yami';
+  const tab = { kalendarz: 'kalendarz', formTermin: 'kalendarz', ustawienia: 'ustawienia', podsumowanie: 'podsumowanie' }[view.name] || 'home';
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const v = {
+    home: vHome, klient: vKlient, pojazd: vPojazd, naprawa: vNaprawa,
+    formKlient: vFormKlient, formPojazd: vFormPojazd, formNaprawa: vFormNaprawa, ustawienia: vUstawienia,
+    kalendarz: vKalendarz, formTermin: vFormTermin, podsumowanie: vPodsumowanie,
+    przypomnienia: vPrzypomnienia, opony: vOpony, formOpony: vFormOpony
+  }[view.name] || vHome;
+  $('app').innerHTML = v();
+  if (view.name === 'home') { const s = $('q'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+  if (view.name === 'formNaprawa') { recalc(); chipsR(); }
+  if (view.name === 'naprawa') loadPhotos();
+  if (view.name === 'formTermin') { renderPick(); toggleTime(); }
+  if (view.name === 'kalendarz') qaPreview('');
+  if (view.name === 'ustawienia') syncUI();
+}
+
+function vHome() {
+  const q = query.trim();
+  let html = `<div class="card">
+    <input id="q" class="search" placeholder="${esc(B().search)}" value="${esc(query)}" oninput="query=this.value;renderResults()">
+    <div class="row" style="margin-top:10px"><button class="pri" onclick="go('formKlient')">+ Nowy klient</button>
+    <span class="spacer"></span></div>
+    <div class="stats"><span class="stat"><b>${D.klienci.length}</b>klientów</span><span class="stat"><b>${D.pojazdy.length}</b>${B().objGen}</span><span class="stat"><b>${D.naprawy.length}</b>${B().recGen}</span><span class="stat"><b>${D.kalendarz.filter(e => e.data === today()).length}</b>dziś w kalendarzu</span></div>
+  </div>${todayCard()}${q ? '' : przypCard() + workCard() + oponyCard()}<div id="results">${results(q)}</div>`;
+  return html;
+}
+function renderResults() { $('results').innerHTML = results(query.trim()); }
+
+function results(q) {
+  if (!q) {
+    const last = D.naprawy.slice().sort((a, b) => (b.data + b.utworzono).localeCompare(a.data + a.utworzono)).slice(0, 15);
+    return `<div class="card"><h3 style="margin-top:0">Ostatnie: ${B().recs.toLowerCase()}</h3>${
+      last.length ? last.map(n => { const p = pojazd(n.pojazdId) || {}; const k = klient(n.klientId) || {};
+        return `<div class="item" onclick="go('naprawa','${n.id}')">${oid(p)}
+          <div style="flex:1"><div>${esc(firstLine(n.opis))}</div><div class="mut">${fmtDate(n.data)} · ${esc(k.imie || '')} · ${esc(carName(p))}</div></div>
+          <b>${money(n.suma)}</b></div>`; }).join('') : `<div class="empty">Brak ${B().recGen}. Zacznij od dodania klienta.</div>`}</div>`;
+  }
+  const nq = norm(q), lq = q.toLowerCase();
+  const cars = D.pojazdy.filter(p => norm(p.rejestracja).includes(nq) || norm(p.vin).includes(nq) || B().f.some(x => String(p[x.k] || '').toLowerCase().includes(lq)));
+  const clients = D.klienci.filter(k => (k.imie || '').toLowerCase().includes(lq) || norm(k.telefon).includes(nq) || (k.email || '').toLowerCase().includes(lq) || norm(k.nip).includes(nq));
+  let h = '';
+  if (cars.length) h += `<div class="card"><h3 style="margin-top:0">${B().objs}</h3>${cars.map(p => { const k = klient(p.klientId) || {};
+    return `<div class="item" onclick="go('pojazd','${p.id}')">${oid(p)}
+    <div style="flex:1"><div>${esc(carName(p))} ${stTag(p)}</div><div class="mut">${esc(k.imie || '')} ${esc(k.telefon || '')}</div></div></div>`; }).join('')}</div>`;
+  if (clients.length) h += `<div class="card"><h3 style="margin-top:0">Klienci</h3>${clients.map(k => {
+    const ps = D.pojazdy.filter(p => p.klientId === k.id);
+    return `<div class="item" onclick="go('klient','${k.id}')"><span class="avatar">${esc(initials(k.imie))}</span><div style="flex:1"><div><b>${esc(k.imie)}</b></div>
+    <div class="mut">${esc(k.telefon)} ${ps.map(p => '· ' + esc(p.rejestracja)).join(' ')}</div></div></div>`; }).join('')}</div>`;
+  if (q.length >= 3) {
+    const rs = D.naprawy.filter(n => [n.opis, n.uwagi, n.numer].concat(pozycje(n).map(x => x.nazwa)).join(' ').toLowerCase().includes(lq))
+      .sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
+    if (rs.length) h += `<div class="card"><h3 style="margin-top:0">${B().recs} (${rs.length})</h3>${rs.map(n => { const p = pojazd(n.pojazdId) || {}, k = klient(n.klientId) || {};
+      const txt = [n.opis].concat(pozycje(n).map(x => x.nazwa), n.uwagi || []).join(' · ');
+      return `<div class="item" onclick="go('naprawa','${n.id}')">${oid(p)}
+        <div style="flex:1;min-width:0"><div>${hl(txt, q)}</div><div class="mut">${fmtDate(n.data)} · ${esc(k.imie || '')} · ${esc(carName(p))}</div></div></div>`; }).join('')}</div>`;
+  }
+  return h || `<div class="card empty">Nic nie znaleziono dla „${esc(q)}”.</div>`;
+}
+const hl = (txt, q) => { const t = String(txt || ''), i = t.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(t.slice(0, 90));
+  const a = Math.max(0, i - 35); return (a ? '…' : '') + esc(t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length, i + q.length + 50)) + '…'; };
+const initials = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const firstLine = s => (String(s || '').split('\n')[0] || 'Naprawa').slice(0, 80);
+
+function vKlient() {
+  const k = klient(view.id); if (!k) return vHome();
+  const ps = D.pojazdy.filter(p => p.klientId === k.id);
+  const ns = D.naprawy.filter(n => n.klientId === k.id).sort((a, b) => b.data.localeCompare(a.data));
+  return `<div class="card"><div class="row"><h2 style="flex:1">${esc(k.imie)}</h2>
+    <button class="small" onclick="go('formKlient','${k.id}')">Edytuj</button></div>
+    <div class="kv">
+      <div>Telefon</div><div>${k.telefon ? `<a href="tel:${esc(k.telefon)}">${esc(k.telefon)}</a>` : '—'}</div>
+      <div>E-mail</div><div>${esc(k.email) || '—'}</div>
+      <div>Adres</div><div>${esc(k.adres) || '—'}</div>
+      ${k.nip ? `<div>NIP</div><div>${esc(k.nip)}</div>` : ''}
+      ${k.notatki ? `<div>Notatki</div><div class="pre">${esc(k.notatki)}</div>` : ''}
+    </div></div>
+  <div class="card"><div class="row"><h3 style="flex:1;margin:0">${B().objs}</h3><button class="small pri" onclick="go('formPojazd',null,{klientId:'${k.id}'})">+ Dodaj: ${B().objAcc}</button></div>
+    ${ps.length ? ps.map(p => `<div class="item" onclick="go('pojazd','${p.id}')">${oid(p)}<div style="flex:1">${esc(carName(p))}<div class="mut">${D.naprawy.filter(n => n.pojazdId === p.id).length} ${B().recGen}</div></div></div>`).join('') : `<div class="empty">Brak ${B().objGen}.</div>`}
+  </div>
+  ${eventsCard(e => e.klientId === k.id, {klientId:k.id})}
+  <div class="card"><h3 style="margin-top:0">Historia (${ns.length})</h3>${histList(ns, true)}</div>
+  <div class="row"><span class="spacer"></span><button class="danger small" onclick="remove('Klienci','${k.id}','Usunąć klienta ${esc(k.imie)} razem z całą historią?').then(ok=>ok&&go('home'))">Usuń klienta</button></div>`;
+}
+
+function histList(ns, showCar) {
+  if (!ns.length) return `<div class="empty">Brak ${B().recGen}.</div>`;
+  return ns.map(n => { const p = pojazd(n.pojazdId) || {};
+    return `<div class="hist" onclick="go('naprawa','${n.id}')">
+      <div class="row"><b>${fmtDate(n.data)}</b>${n.rodzaj === 'wycena' ? '<span class="tag wyc">WYCENA</span>' : ''}${showCar ? ` ${oid(p)}` : ''}
+      <span class="mut">${n.przebieg && B().km ? esc(n.przebieg) + ' ' + B().kmUnit : ''}</span><span class="spacer"></span><b>${money(n.suma)}</b></div>
+      <div class="pre">${esc(n.opis)}</div>
+      ${pozycje(n).length ? `<div class="mut">${pozycje(n).map(x => esc(x.nazwa)).join(', ')}</div>` : ''}
+      ${n.uwagi ? `<div class="mut">Zalecenia: ${esc(n.uwagi)}</div>` : ''}
+    </div>`; }).join('');
+}
+
+function vPojazd() {
+  const p = pojazd(view.id); if (!p) return vHome();
+  const k = klient(p.klientId) || {};
+  const ns = D.naprawy.filter(n => n.pojazdId === p.id).sort((a, b) => b.data.localeCompare(a.data));
+  const lastKm = ns.find(n => n.przebieg);
+  return `<div class="card"><div class="row">${oid(p, 1)}
+    <h2 style="flex:1;margin:0">${esc(carName(p))}</h2><button class="small" onclick="go('formPojazd','${p.id}')">Edytuj</button></div>
+    <div class="chips" style="margin:10px 0 4px">${B().statusy.map(st => `<button class="${p.status === st ? 'on' : ''}" onclick="setStatus('${p.id}',${esc(JSON.stringify(st))})">${esc(st)}</button>`).join('')}</div>
+    <div class="kv" style="margin-top:10px">
+      <div>Klient</div><div><a href="#" onclick="go('klient','${k.id}');return false">${esc(k.imie || '—')}</a> ${k.telefon ? `· <a href="tel:${esc(k.telefon)}">${esc(k.telefon)}</a>` : ''}</div>
+      ${B().f.slice(1).filter(x => !B().desc.includes(x.k) || p[x.k]).map(x => `<div>${esc(x.l)}</div><div>${esc(x.t === 'date' ? fmtDate(p[x.k]) : p[x.k]) || '—'}</div>`).join('')}
+      ${B().km ? `<div>${B().km} (ostatni)</div><div>${lastKm ? esc(lastKm.przebieg) + ' ' + B().kmUnit + ' (' + fmtDate(lastKm.data) + ')' : '—'}</div>` : ''}
+      ${p.notatki ? `<div>Notatki</div><div class="pre">${esc(p.notatki)}</div>` : ''}
+      <div>Przypomnienie</div><div>${p.nastepny ? `<span class="tag ${p.nastepny <= today() ? 'late' : ''}">${fmtDate(p.nastepny)}</span> ${esc(p.nastepnyPowod || '')}` : '—'}${p.interwal ? ` <span class="mut">(co ${esc(p.interwal)} mies.)</span>` : ''}</div>
+    </div>${saldoBox(p)}</div>
+  <div class="card"><div class="row"><h3 style="flex:1;margin:0">Historia: ${B().recs.toLowerCase()} (${ns.length})</h3>
+    <button class="small" onclick="go('formNaprawa',null,{pojazdId:'${p.id}',rodzaj:'wycena'})">+ Wycena</button>
+    <button class="pri small" onclick="go('formNaprawa',null,{pojazdId:'${p.id}'})">+ ${B().recNew}</button></div>${histList(ns, false)}</div>
+  ${B().opony ? oponyObj(p) : ''}
+  ${eventsCard(e => e.pojazdId === p.id, {pojazdId:p.id, klientId:k.id})}
+  <div class="row"><span class="spacer"></span><button class="danger small" onclick="remove('Pojazdy','${p.id}','Usunąć: ${esc(p.rejestracja)} i całą historię?').then(ok=>ok&&go('klient','${k.id}'))">Usuń: ${B().objAcc}</button></div>`;
+}
+
+function vNaprawa() {
+  const n = naprawa(view.id); if (!n) return vHome();
+  const p = pojazd(n.pojazdId) || {}, k = klient(n.klientId) || {};
+  const it = pozycje(n);
+  const isW = n.rodzaj === 'wycena', pm = pomiaryOf(n);
+  return `<div class="card"><div class="row"><h2 style="flex:1">${isW ? 'Wycena' : B().rec} nr ${esc(n.numer)} ${isW ? '<span class="tag wyc">WYCENA</span>' : ''}</h2>
+    <button class="small" onclick="go('formNaprawa','${n.id}')">Edytuj</button>
+    <button class="small pri" onclick="printDoc('${n.id}')">🖨 Drukuj ${isW ? 'wycenę' : 'potwierdzenie'}</button></div>
+    ${isW ? `<div class="row" style="margin-bottom:8px"><button class="small pri" style="background:var(--ok);border-color:var(--ok)" onclick="acceptW('${n.id}')">✓ Klient akceptuje – zamień na: ${B().rec.toLowerCase()}</button></div>` : ''}
+    <div class="row" style="margin-bottom:8px"><button class="small" onclick="go('formTermin',null,{preset:{pojazdId:'${p.id}',klientId:'${k.id}',tytul:${esc(JSON.stringify(n.uwagi ? firstLine(n.uwagi) : 'Kolejna wizyta'))},typ:'Wizyta klienta'}})"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Zaplanuj kolejną wizytę</button></div>
+    <div class="kv">
+      <div>Data</div><div>${fmtDate(n.data)}</div>
+      <div>${B().obj}</div><div><a href="#" onclick="go('pojazd','${p.id}');return false">${oid(p)} ${esc(carName(p))}</a></div>
+      <div>Klient</div><div><a href="#" onclick="go('klient','${k.id}');return false">${esc(k.imie)}</a></div>
+      ${B().km ? `<div>${B().km}</div><div>${n.przebieg ? esc(n.przebieg) + ' ' + B().kmUnit : '—'}</div>` : ''}
+      <div>Płatność</div><div>${esc(n.platnosc) || '—'}</div>
+      ${n.wplata ? `<div>Wpłata klienta</div><div><b>${money(n.wplata)}</b></div>` : ''}
+    </div>
+    <h3>Wykonane prace</h3><div class="pre">${esc(n.opis) || '—'}</div>
+    ${it.length ? `<h3>${B().items}</h3>${itemsTable(it)}` : ''}
+    <div class="total">Razem: ${money(n.suma)}</div>
+    ${n.uwagi ? `<h3>Zalecenia / uwagi</h3><div class="pre">${esc(n.uwagi)}</div>` : ''}
+    ${pm.rows.length ? `<h3>Protokół pomiarów</h3>${pomiaryTable(pm)}` : ''}
+  </div>
+  <div class="card"><div class="row"><h3 style="flex:1;margin:0">Zdjęcia (${fotki(n).length})</h3>
+    <label class="btn small" style="margin:0;color:var(--ink);font-size:13px;padding:5px 10px">📷 Dodaj zdjęcie<input type="file" accept="image/*" multiple style="display:none" onchange="addPhotos('${n.id}',this.files)"></label></div>
+    <div class="photos" id="photos">${fotki(n).map(id => `<div class="ph" data-id="${esc(id)}" onclick="openPhoto('${n.id}','${esc(id)}')"></div>`).join('') || `<div class="empty">Brak zdjęć. ${B().photo}</div>`}</div></div>
+  <div class="row"><span class="spacer"></span><button class="danger small" onclick="remove('Naprawy','${n.id}','Usunąć ten wpis?').then(ok=>ok&&go('pojazd','${p.id}'))">Usuń: ${B().recAcc}</button></div>`;
+}
+
+function itemsTable(it) {
+  return `<div style="overflow-x:auto"><table><tr><th>Lp.</th><th>Nazwa</th><th>Rodzaj</th><th class="num">Ilość</th><th class="num">Cena</th><th class="num">Wartość</th></tr>
+    ${it.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.nazwa)}</td><td>${esc(x.typ)}</td><td class="num">${esc(x.ilosc)}</td><td class="num">${money(x.cena)}</td><td class="num">${money((Number(x.ilosc) || 0) * (Number(x.cena) || 0))}</td></tr>`).join('')}</table></div>`;
+}
+
+/* ---------- Formularze ---------- */
+function field(id, lab, val, type, ph) {
+  if (type === 'textarea') return `<div><label>${lab}</label><textarea id="${id}" placeholder="${esc(ph || '')}">${esc(val)}</textarea></div>`;
+  return `<div><label>${lab}</label><input id="${id}" type="${type || 'text'}" value="${esc(val)}" placeholder="${esc(ph || '')}"></div>`;
+}
+const val = id => $(id).value.trim();
+
+function vFormKlient() {
+  const k = klient(view.id) || {};
+  return `<div class="card"><h2>${k.id ? 'Edytuj klienta' : 'Nowy klient'}</h2>
+    <div class="grid">${field('f_imie', 'Imię i nazwisko / firma *', k.imie)}${field('f_tel', 'Telefon', k.telefon, 'tel')}
+    ${field('f_email', 'E-mail', k.email, 'email')}${field('f_nip', 'NIP (dla firm)', k.nip)}</div>
+    ${field('f_adres', 'Adres', k.adres)}${field('f_not', 'Notatki', k.notatki, 'textarea')}
+    ${!k.id ? `<h3>${B().obj} (opcjonalnie)</h3><div class="grid">${B().f.slice(0, 4).map(x => field('f_o_' + x.k, x.l, '', x.t, x.ph)).join('')}</div>` : ''}
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="saveKlient()">Zapisz</button><button onclick="history_back()">Anuluj</button></div></div>`;
+}
+async function saveKlient() {
+  if (!val('f_imie')) return alert('Podaj imię i nazwisko lub nazwę firmy.');
+  const k = Object.assign({}, klient(view.id) || {}, { imie: val('f_imie'), telefon: val('f_tel'), email: val('f_email'), nip: val('f_nip'), adres: val('f_adres'), notatki: val('f_not') });
+  const isNew = !k.id;
+  const saved = await save('Klienci', k);
+  if (isNew && $('f_o_rejestracja') && val('f_o_rejestracja')) {
+    const o = { klientId: saved.id };
+    B().f.slice(0, 4).forEach(x => { o[x.k] = x.up ? val('f_o_' + x.k).toUpperCase() : val('f_o_' + x.k); });
+    const p = await save('Pojazdy', o);
+    return go('pojazd', p.id);
+  }
+  go('klient', saved.id);
+}
+
+function vFormPojazd() {
+  const p = pojazd(view.id) || { klientId: view.klientId };
+  const opts = D.klienci.slice().sort((a, b) => a.imie.localeCompare(b.imie)).map(k => `<option value="${k.id}" ${k.id === p.klientId ? 'selected' : ''}>${esc(k.imie)} ${esc(k.telefon)}</option>`).join('');
+  return `<div class="card"><h2>${p.id ? 'Edytuj' : 'Nowe'}: ${B().objAcc}</h2>
+    <label>Klient</label><select id="f_kl">${opts}</select>
+    <div class="grid">${B().f.map((x, i) => field('f_o_' + x.k, x.l + (i ? '' : ' *'), p[x.k], x.t, x.ph)).join('')}
+    ${field('f_o_interwal', 'Przypominaj klientowi co … miesięcy (opcjonalnie)', p.interwal, 'number', 'np. 12')}
+    ${B().zaliczki ? field('f_o_wartosc', 'Wartość zamówienia / umowy (zł)', p.wartosc, 'number', 'np. 12000') : ''}</div>
+    ${field('f_not', 'Notatki', p.notatki, 'textarea')}
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="savePojazd()">Zapisz</button><button onclick="history_back()">Anuluj</button></div></div>`;
+}
+async function savePojazd() {
+  if (!val('f_o_rejestracja')) return alert('Uzupełnij pole: ' + B().f[0].l);
+  const p = Object.assign({}, pojazd(view.id) || {}, { klientId: $('f_kl').value, notatki: val('f_not') });
+  B().f.forEach(x => { p[x.k] = x.up ? val('f_o_' + x.k).toUpperCase() : val('f_o_' + x.k); });
+  p.interwal = val('f_o_interwal'); if ($('f_o_wartosc')) p.wartosc = val('f_o_wartosc');
+  // jeśli zmieniono właściciela – historia napraw zostaje przy pojeździe
+  const saved = await save('Pojazdy', p);
+  go('pojazd', saved.id);
+}
+
+function vFormNaprawa() {
+  const n = naprawa(view.id) || { pojazdId: view.pojazdId, data: today(), pozycje: '[]', platnosc: 'Gotówka', rodzaj: view.rodzaj || '' };
+  const p = pojazd(n.pojazdId) || {};
+  const it = pozycje(n); if (!it.length) it.push({ nazwa: '', typ: 'Część', ilosc: 1, cena: '' });
+  const pay = ['Gotówka', 'Karta', 'Przelew', 'BLIK'].map(x => `<option ${x === n.platnosc ? 'selected' : ''}>${x}</option>`).join('');
+  const isW = n.rodzaj === 'wycena';
+  const prz = p.interwal ? String(p.interwal) : '0';
+  const pm = pomiaryOf(n);
+  return `<div class="card"><h2>${n.id ? 'Edytuj: ' + (isW ? 'wycena' : B().rec.toLowerCase()) + ' nr ' + esc(n.numer) : (isW ? 'Nowa wycena' : B().recNew)}</h2>
+    <div class="mut">${oid(p)} ${esc(carName(p))}</div>
+    <div class="chips" id="rChips" style="margin-top:10px"><button type="button" data-v="" onclick="setRodzaj('')">✔ Wykonana praca</button><button type="button" data-v="wycena" onclick="setRodzaj('wycena')">📝 Wycena (przed pracą)</button></div>
+    <input type="hidden" id="f_rodzaj" value="${esc(n.rodzaj || '')}">
+    <div class="grid">${field('f_data', 'Data', n.data, 'date')}${B().km ? field('f_km', B().km + ' (' + B().kmUnit + ')', n.przebieg, 'number') : '<input type="hidden" id="f_km" value="' + esc(n.przebieg || '') + '">'}</div>
+    ${field('f_opis', 'Opis prac *', n.opis, 'textarea', B().opisPh)}
+    <h3>Gotowe prace – kliknij, żeby dodać</h3>
+    <div class="chips" id="tplChips">${tplChips()}</div>
+    <h3>${B().items} (ceny brutto)</h3>
+    <div class="items" id="items">${it.map(itemRow).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="small" onclick="addItem()">+ Dodaj pozycję</button><span class="spacer"></span>
+    <button class="small" onclick="$('tplSave').style.display='flex'">⭐ Zapisz jako gotową pracę</button></div>
+    <div class="qa" id="tplSave" style="display:none;margin-top:8px"><input id="tplName" placeholder="Nazwa gotowej pracy"><button class="pri small" onclick="saveTpl()">Zapisz</button></div>
+    <div class="total" id="sum"></div>
+    <div class="grid"><div><label>Forma płatności</label><select id="f_pay">${pay}</select></div><div></div></div>
+    ${B().zaliczki ? `<div class="grid">${field('f_wpl', 'Wpłata klienta przy tym wpisie (zł)', n.wplata, 'number', 'np. 3000 – zaliczka')}<div></div></div>` : ''}
+    ${field('f_uw', 'Zalecenia / uwagi dla klienta', n.uwagi, 'textarea', B().uwagiPh)}
+    ${B().pomiary ? pomiaryForm(pm) : ''}
+    <div id="przBox"><h3>Przypomnieć klientowi o kolejnej wizycie?</h3>
+    <div class="chips" id="pChips">${[['0', 'Nie'], ['1', 'za 1 mies.'], ['3', 'za 3 mies.'], ['6', 'za 6 mies.'], ['12', 'za rok']].map(([v, l]) => `<button type="button" data-v="${v}" onclick="$('f_prz').value='${v}';chipsR()">${l}</button>`).join('')}</div>
+    <input type="hidden" id="f_prz" value="${n.id ? '0' : prz}">
+    <input id="f_przP" style="margin-top:8px" placeholder="Powód, np. przegląd okresowy, wymiana oleju" value="${esc(p.nastepnyPowod || '')}"></div>
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="saveNaprawa()">Zapisz</button><button onclick="history_back()">Anuluj</button></div></div>`;
+}
+const TPL_DEF = [
+  { nazwa: 'Wymiana oleju i filtrów', opis: 'Wymiana oleju silnikowego i filtrów', pozycje: [{ nazwa: 'Olej silnikowy', typ: 'Część', ilosc: 1, cena: '' }, { nazwa: 'Filtr oleju', typ: 'Część', ilosc: 1, cena: '' }, { nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' }] },
+  { nazwa: 'Klocki hamulcowe przód', opis: 'Wymiana klocków hamulcowych przód', pozycje: [{ nazwa: 'Klocki hamulcowe przód', typ: 'Część', ilosc: 1, cena: '' }, { nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' }] },
+  { nazwa: 'Tarcze i klocki przód', opis: 'Wymiana tarcz i klocków hamulcowych przód', pozycje: [{ nazwa: 'Tarcze hamulcowe przód (kpl.)', typ: 'Część', ilosc: 1, cena: '' }, { nazwa: 'Klocki hamulcowe przód', typ: 'Część', ilosc: 1, cena: '' }, { nazwa: 'Robocizna', typ: 'Usługa', ilosc: 1, cena: '' }] },
+  { nazwa: 'Diagnostyka komputerowa', opis: 'Diagnostyka komputerowa – odczyt i kasowanie błędów', pozycje: [{ nazwa: 'Diagnostyka komputerowa', typ: 'Usługa', ilosc: 1, cena: '' }] },
+  { nazwa: 'Wymiana opon (sezonowa)', opis: 'Sezonowa wymiana kół / opon z wyważeniem', pozycje: [{ nazwa: 'Wymiana i wyważenie kół', typ: 'Usługa', ilosc: 4, cena: '' }] }
+];
+function szablony() { try { const t = JSON.parse(D.ust.szablony || 'null'); return Array.isArray(t) ? t : B().tpl; } catch (e) { return B().tpl; } }
+function tplChips() { return szablony().map((t, i) => `<button type="button" onclick="useTpl(${i})">${esc(t.nazwa)}</button>`).join('') || '<span class="mut">Brak – zapisz pierwszą przyciskiem poniżej.</span>'; }
+function useTpl(i) {
+  const t = szablony()[i]; if (!t) return;
+  const o = $('f_opis'); o.value = o.value.trim() ? o.value.trim() + '\n' + t.opis : t.opis;
+  document.querySelectorAll('.item-row').forEach(r => { if (!r.querySelector('.i_n').value.trim()) r.remove(); });
+  $('items').insertAdjacentHTML('beforeend', (t.pozycje || []).map(itemRow).join(''));
+  recalc(); toast('Dodano: ' + t.nazwa);
+}
+async function saveSettings(u) {
+  busy(true);
+  try { await api('apiSaveSettings', JSON.stringify(u)); D.ust = u; busy(false); toast('Zapisano'); return true; } catch (e) { fail(e); return false; }
+}
+async function saveTpl() {
+  const name = val('tplName'), items = readItems();
+  if (!name) return alert('Podaj nazwę gotowej pracy.');
+  if (!items.length && !val('f_opis')) return alert('Najpierw wpisz opis lub pozycje.');
+  const list = szablony().filter(t => t.nazwa.toLowerCase() !== name.toLowerCase());
+  list.push({ nazwa: name, opis: val('f_opis'), pozycje: items });
+  if (await saveSettings(Object.assign({}, D.ust, { szablony: JSON.stringify(list) }))) { $('tplChips').innerHTML = tplChips(); $('tplSave').style.display = 'none'; $('tplName').value = ''; }
+}
+async function delTpl(i) {
+  const list = szablony().slice(); const t = list.splice(i, 1)[0];
+  if (!(await askOk('Usunąć gotową pracę „' + t.nazwa + '”?'))) return;
+  if (await saveSettings(Object.assign({}, D.ust, { szablony: JSON.stringify(list) }))) render();
+}
+const askOk = msg => typeof ask === 'function' ? ask(msg) : Promise.resolve(confirm(msg));
+function itemRow(x) {
+  return `<div class="row item-row" style="margin-bottom:6px;flex-wrap:nowrap">
+    <input class="i_n" placeholder="Nazwa" value="${esc(x.nazwa)}" style="flex:3;min-width:0">
+    <select class="i_t" style="flex:1.3;min-width:0">${[['Część', B().part], ['Usługa', 'Usługa']].map(([v, l]) => `<option value="${v}" ${v === x.typ || (v === 'Część' && x.typ === 'Materiał') ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <input class="i_q" type="number" step="any" value="${esc(x.ilosc)}" style="flex:.8;min-width:0" oninput="recalc()" title="Ilość">
+    <input class="i_c" type="number" step="0.01" placeholder="Cena" value="${esc(x.cena)}" style="flex:1.2;min-width:0" oninput="recalc()">
+    <button class="small" onclick="this.parentNode.remove();recalc()" title="Usuń">✕</button></div>`;
+}
+function addItem() { $('items').insertAdjacentHTML('beforeend', itemRow({ nazwa: '', typ: 'Część', ilosc: 1, cena: '' })); }
+function readItems() {
+  return Array.from(document.querySelectorAll('.item-row')).map(r => ({
+    nazwa: r.querySelector('.i_n').value.trim(), typ: r.querySelector('.i_t').value,
+    ilosc: r.querySelector('.i_q').value, cena: r.querySelector('.i_c').value
+  })).filter(x => x.nazwa);
+}
+function recalc() {
+  const s = readItems().reduce((a, x) => a + (Number(x.ilosc) || 0) * (Number(x.cena) || 0), 0);
+  if ($('sum')) $('sum').textContent = 'Razem: ' + money(s);
+  return Math.round(s * 100) / 100;
+}
+async function saveNaprawa() {
+  if (!val('f_opis')) return alert('Opisz prace.');
+  const base = naprawa(view.id) || { pojazdId: view.pojazdId };
+  const p = pojazd(base.pojazdId);
+  const n = Object.assign({}, base, { klientId: base.klientId || p.klientId, data: val('f_data') || today(), przebieg: val('f_km'),
+    opis: val('f_opis'), pozycje: JSON.stringify(readItems()), suma: recalc(), platnosc: $('f_pay').value, uwagi: val('f_uw'),
+    rodzaj: $('f_rodzaj').value, wplata: $('f_wpl') ? val('f_wpl') : (base.wplata || ''), pomiary: B().pomiary ? JSON.stringify(readPomiary()) : (base.pomiary || '') });
+  const saved = await save('Naprawy', n);
+  const m = Number($('f_prz').value) || 0;
+  if (m > 0 && n.rodzaj !== 'wycena') await save('Pojazdy', Object.assign({}, p, { nastepny: addMonths(n.data, m), nastepnyPowod: val('f_przP') || firstLine(n.uwagi || n.opis) }));
+  go('naprawa', saved.id);
+}
+
+function vUstawienia() {
+  const u = D.ust;
+  return `<div class="card"><h2>Rodzaj działalności</h2><p class="mut">Program dopasuje nazwy, pola i gotowe prace do branży.</p>
+    <select id="u_branza" onchange="setBranza(this.value)">${Object.entries(BRANZE).map(([k, b]) => `<option value="${k}" ${k === (u.branza || 'warsztat') ? 'selected' : ''}>${esc(b.nazwa)}</option>`).join('')}</select></div>
+  <div class="card"><h2>Kopia i synchronizacja</h2>
+    <p class="mut">Dane są zapisane na tym urządzeniu. Synchronizacja kopiuje je do Twojego Google Drive (folder „Yami – dane”) i łączy z innymi urządzeniami – komputerem i telefonem. Codziennie powstaje też kopia z datą (ostatnie 30 dni).</p>
+    <div id="syncInfo"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="pri" onclick="sync(true)">☁ Synchronizuj z Google</button>
+      <button onclick="downloadBackup()">⬇ Pobierz kopię (plik)</button>
+      <label class="btn" style="margin:0;color:var(--ink);font-size:15px;padding:9px 14px">⬆ Wczytaj kopię z pliku<input type="file" accept=".json,application/json" style="display:none" onchange="uploadBackupFile(this.files[0])"></label>
+    </div></div>
+  <div class="card"><h2>Dane firmy</h2><p class="mut">Te dane pojawiają się na wydruku potwierdzenia.</p>
+    ${field('u_nazwa', 'Nazwa firmy', u.nazwa)}${field('u_wl', 'Właściciel', u.wlasciciel)}
+    ${field('u_adres', 'Adres', u.adres)}
+    <div class="grid">${field('u_nip', 'NIP', u.nip)}${field('u_tel', 'Telefon', u.telefon)}${field('u_email', 'E-mail', u.email)}${field('u_konto', 'Nr konta', u.konto)}</div>
+    ${field('u_sms', 'Treść przypomnienia SMS / WhatsApp', u.sms || SMS_DEF, 'textarea')}
+    <p class="mut" style="margin:4px 0 0">Możesz użyć: {firma} {klient} {obiekt} {powod} {data} {tel}</p>
+    ${field('u_stopka', 'Tekst na dole wydruku', u.stopka, 'textarea', 'np. Gwarancja na wykonane usługi: 3 miesiące. Dziękujemy!')}
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="saveUst()">Zapisz</button><button onclick="go('home')">Anuluj</button></div></div>
+  <div class="card"><h2>Gotowe prace</h2><p class="mut">Szybkie wpisy w formularzu naprawy. Nową dodasz w formularzu naprawy przyciskiem „⭐ Zapisz jako gotową pracę” – razem z cenami.</p>
+    ${szablony().map((t, i) => `<div class="item" style="cursor:default"><div style="flex:1"><b>${esc(t.nazwa)}</b><div class="mut">${(t.pozycje || []).map(x => esc(x.nazwa) + (x.cena ? ' ' + money(x.cena) : '')).join(' · ')}</div></div>
+      <button class="small danger" onclick="delTpl(${i})">Usuń</button></div>`).join('')}</div>`;
+}
+async function setBranza(k) {
+  const u = Object.assign({}, D.ust, { branza: k });
+  const keep = D.ust.szablony && !(await askOk('Zmienić też gotowe prace na typowe dla tej branży? (Twoje zapisane gotowe prace zostaną zastąpione)'));
+  if (!keep) delete u.szablony;
+  if (await saveSettings(u)) render();
+}
+async function saveUst() {
+  const u = Object.assign({}, D.ust, { nazwa: val('u_nazwa'), wlasciciel: val('u_wl'), adres: val('u_adres'), nip: val('u_nip'), telefon: val('u_tel'), email: val('u_email'), konto: val('u_konto'), stopka: val('u_stopka'), sms: val('u_sms') });
+  if (await saveSettings(u)) go('home');
+}
+
+/* Powrót z formularza */
+function history_back() {
+  if (view.name === 'formTermin') return go('kalendarz');
+  if (view.name === 'formOpony') return go('opony');
+  if (view.name === 'formNaprawa') return view.id ? go('naprawa', view.id) : go('pojazd', view.pojazdId);
+  if (view.name === 'formPojazd') return view.id ? go('pojazd', view.id) : (view.klientId ? go('klient', view.klientId) : go('home'));
+  if (view.name === 'formKlient' && view.id) return go('klient', view.id);
+  go('home');
+}
+
+
+/* ================= Status / wycena / saldo ================= */
+const addMonths = (ds, m) => { const d = new Date(ds + 'T12:00:00'); d.setMonth(d.getMonth() + Number(m)); return ymd(d); };
+const stTag = p => p && p.status ? `<span class="tag st">${esc(p.status)}</span>` : '';
+async function setStatus(id, st) {
+  const p = pojazd(id);
+  await save('Pojazdy', Object.assign({}, p, { status: p.status === st ? '' : st }));
+  render();
+}
+function setRodzaj(v) { $('f_rodzaj').value = v; chipsR(); }
+function chipsR() {
+  [['rChips', 'f_rodzaj'], ['pChips', 'f_prz']].forEach(([c, f]) => { const b = $(c), v = $(f) && $(f).value; if (b) b.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); });
+  const pb = $('przBox'); if (pb) pb.style.display = $('f_rodzaj').value === 'wycena' ? 'none' : '';
+}
+async function acceptW(id) {
+  const n = naprawa(id);
+  await save('Naprawy', Object.assign({}, n, { rodzaj: '', data: today() }));
+  toast('Wycena zamieniona – uzupełnij szczegóły'); go('formNaprawa', id);
+}
+function saldo(p) {
+  const wpl = D.naprawy.filter(n => n.pojazdId === p.id && n.rodzaj !== 'wycena').reduce((a, n) => a + (Number(n.wplata) || 0), 0);
+  const w = Number(p.wartosc) || 0;
+  return { w, wpl, zost: Math.max(0, w - wpl) };
+}
+function saldoBox(p) {
+  if (!B().zaliczki || !Number(p.wartosc)) return '';
+  const s = saldo(p);
+  return `<div class="saldo"><div>Wartość<b>${money(s.w)}</b></div><div>Wpłacono<b>${money(s.wpl)}</b></div><div class="${s.zost ? 'due' : ''}">Pozostało<b>${money(s.zost)}</b></div></div>`;
+}
+function workCard() {
+  const st = B().statusy, last = st[st.length - 1];
+  const list = D.pojazdy.filter(p => p.status && p.status !== last).sort((a, b) => st.indexOf(a.status) - st.indexOf(b.status));
+  if (!list.length) return '';
+  return `<div class="card"><h3 style="margin-top:0">W trakcie (${list.length})</h3>${list.map(p => { const k = klient(p.klientId) || {};
+    const s = B().zaliczki && Number(p.wartosc) ? saldo(p) : null;
+    return `<div class="item" onclick="go('pojazd','${p.id}')">${oid(p)}<div style="flex:1;min-width:0"><div>${esc(carName(p) || k.imie || '')}</div><div class="mut">${carName(p) ? esc(k.imie || '') : ''}${s && s.zost ? (carName(p) ? ' · ' : '') + 'pozostało ' + money(s.zost) : ''}</div></div>${stTag(p)}</div>`; }).join('')}</div>`;
+}
+
+/* ================= Przypomnienia ================= */
+const SMS_DEF = 'Dzień dobry! Tu {firma}. Przypominamy: {powod} – {obiekt}. Zapraszamy, tel. {tel}.';
+function przypList(days) { const lim = addDays(today(), days); return D.pojazdy.filter(p => p.nastepny && p.nastepny <= lim).sort((a, b) => a.nastepny.localeCompare(b.nastepny)); }
+function smsText(p) {
+  const k = klient(p.klientId) || {}, u = D.ust;
+  return (u.sms || SMS_DEF).replace(/\{firma\}/g, u.nazwa || '').replace(/\{klient\}/g, k.imie || '').replace(/\{obiekt\}/g, [p.rejestracja, carName(p)].filter(Boolean).join(' '))
+    .replace(/\{powod\}/g, p.nastepnyPowod || 'kolejna wizyta').replace(/\{data\}/g, fmtDate(p.nastepny)).replace(/\{tel\}/g, u.telefon || '');
+}
+function msgLinks(p) {
+  const k = klient(p.klientId) || {}; const d = String(k.telefon || '').replace(/\D/g, ''); if (!d) return '<span class="mut">brak telefonu</span>';
+  const intl = d.length === 9 ? '48' + d : d, txt = encodeURIComponent(smsText(p)), ios = /iPhone|iPad|Mac/.test(navigator.userAgent);
+  return `<a class="msgbtn" href="sms:${d.length === 9 ? '+48' + d : '+' + d}${ios ? '&' : '?'}body=${txt}">💬 SMS</a><a class="msgbtn" href="https://wa.me/${intl}?text=${txt}" target="_blank">WhatsApp</a>`;
+}
+function przypItem(p) {
+  const k = klient(p.klientId) || {}, late = p.nastepny <= today();
+  return `<div class="ev pz"><div class="body" onclick="go('pojazd','${p.id}')"><div class="t"><span class="tag ${late ? 'late' : ''}">${fmtDate(p.nastepny)}</span> ${oid(p)} <b>${esc(k.imie || '')}</b></div>
+    <div class="mut">${esc(p.nastepnyPowod || 'kolejna wizyta')} · ${esc(k.telefon || '')}</div></div>
+    <div class="row" style="gap:6px">${msgLinks(p)}<button class="small" onclick="przypDone('${p.id}',1)" title="Odłóż o miesiąc">+1 mies.</button><button class="small" onclick="przypDone('${p.id}',0)">✓</button></div></div>`;
+}
+function przypCard() {
+  const l = przypList(14); if (!l.length) return '';
+  return `<div class="card"><div class="row"><h3 style="flex:1;margin:0">Komu przypomnieć (${l.length})</h3><button class="small" onclick="go('przypomnienia')">Wszystkie</button></div>${l.slice(0, 5).map(przypItem).join('')}</div>`;
+}
+function vPrzypomnienia() {
+  const all = D.pojazdy.filter(p => p.nastepny).sort((a, b) => a.nastepny.localeCompare(b.nastepny));
+  const now = all.filter(p => p.nastepny <= addDays(today(), 14)), later = all.filter(p => p.nastepny > addDays(today(), 14));
+  return `<div class="card"><h2>Komu przypomnieć</h2><p class="mut">Kliknij SMS lub WhatsApp – otworzy się gotowa wiadomość, którą sam wysyłasz. „✓” = załatwione.</p>
+    ${now.length ? now.map(przypItem).join('') : '<div class="empty">Na najbliższe 2 tygodnie nic.</div>'}</div>
+    ${later.length ? `<div class="card"><h3 style="margin-top:0">Później (${later.length})</h3>${later.map(przypItem).join('')}</div>` : ''}`;
+}
+async function przypDone(id, plus) {
+  const p = pojazd(id);
+  const nx = plus ? addMonths(p.nastepny, 1) : '';
+  await save('Pojazdy', Object.assign({}, p, { nastepny: nx, nastepnyPowod: plus ? p.nastepnyPowod : '' }));
+  render();
+}
+
+/* ================= Pomiary (elektryk) ================= */
+const pomiaryOf = n => { try { const o = JSON.parse(n.pomiary || 'null'); return o && o.rows ? o : { rows: [], przyrzad: '' }; } catch (e) { return { rows: [], przyrzad: '' }; } };
+function pmRow(r) {
+  r = r || {};
+  return `<div class="pm-row"><input class="pm_o" placeholder="Obwód, np. Gniazda kuchnia" value="${esc(r.o)}"><input class="pm_z" placeholder="Zabezp." value="${esc(r.z)}">
+    <input class="pm_r" placeholder="Riso MΩ" value="${esc(r.r)}"><input class="pm_s" placeholder="Zs Ω" value="${esc(r.s)}"><input class="pm_t" placeholder="RCD ms" value="${esc(r.t)}">
+    <select class="pm_w">${['OK', 'NIE'].map(x => `<option ${x === r.w ? 'selected' : ''}>${x}</option>`).join('')}</select><button class="small" onclick="this.parentNode.remove()">✕</button></div>`;
+}
+function pomiaryForm(pm) {
+  return `<h3>Protokół pomiarów (opcjonalnie)</h3><div id="pmRows">${pm.rows.map(pmRow).join('')}</div>
+    <div class="row" style="margin-top:6px"><button class="small" onclick="$('pmRows').insertAdjacentHTML('beforeend', pmRow())">+ Dodaj obwód</button>
+    <input id="pm_przyrzad" style="flex:1;min-width:160px" placeholder="Przyrząd pomiarowy, nr seryjny" value="${esc(pm.przyrzad)}"></div>`;
+}
+function readPomiary() {
+  return { przyrzad: $('pm_przyrzad') ? val('pm_przyrzad') : '', rows: Array.from(document.querySelectorAll('.pm-row')).map(r => ({
+    o: r.querySelector('.pm_o').value.trim(), z: r.querySelector('.pm_z').value.trim(), r: r.querySelector('.pm_r').value.trim(),
+    s: r.querySelector('.pm_s').value.trim(), t: r.querySelector('.pm_t').value.trim(), w: r.querySelector('.pm_w').value })).filter(x => x.o) };
+}
+function pomiaryTable(pm) {
+  const ok = pm.rows.every(r => r.w === 'OK');
+  return `<div style="overflow-x:auto"><table><tr><th>Obwód</th><th>Zabezp.</th><th class="num">Riso [MΩ]</th><th class="num">Zs [Ω]</th><th class="num">RCD [ms]</th><th>Wynik</th></tr>
+    ${pm.rows.map(r => `<tr><td>${esc(r.o)}</td><td>${esc(r.z)}</td><td class="num">${esc(r.r)}</td><td class="num">${esc(r.s)}</td><td class="num">${esc(r.t)}</td><td>${esc(r.w)}</td></tr>`).join('')}</table></div>
+    <div style="margin-top:6px">Wynik ogólny: <b style="color:${ok ? 'var(--ok)' : 'var(--red)'}">${ok ? 'POZYTYWNY' : 'NEGATYWNY'}</b>${pm.przyrzad ? ' · przyrząd: ' + esc(pm.przyrzad) : ''}</div>`;
+}
+
+/* ================= Przechowalnia opon (warsztat) ================= */
+let oponyAll = false, oponyQ = '';
+const oponyAkt = () => D.przechowalnia.filter(o => !o.dataWydania);
+function oponyCard() {
+  if (!B().opony) return '';
+  const n = oponyAkt().length;
+  return `<div class="card item" style="cursor:pointer" onclick="go('opony')"><span style="font-size:22px">🛞</span><div style="flex:1"><b>Przechowalnia opon</b><div class="mut">${n} kompletów na przechowaniu</div></div><span class="mut">›</span></div>`;
+}
+function oponyRow(o) {
+  const p = pojazd(o.pojazdId) || {}, k = klient(o.klientId) || {};
+  return `<div class="ev ${o.dataWydania ? 'done' : ''}"><div class="body" onclick="go('formOpony','${o.id}')">
+    <div class="t"><span class="tag">${esc(o.miejsce || 'bez miejsca')}</span> <b>${esc(o.opis)}</b> <span class="mut">× ${esc(o.ilosc || 4)}</span></div>
+    <div class="mut">${p.rejestracja ? oid(p) + ' ' : ''}${esc(k.imie || '')} · przyjęto ${fmtDate(o.dataPrzyjecia)}${o.dataWydania ? ' · wydano ' + fmtDate(o.dataWydania) : ''}</div></div>
+    ${o.dataWydania ? '' : `<button class="small" onclick="wydajOpony('${o.id}')">Wydaj</button>`}</div>`;
+}
+function oponyObj(p) {
+  const l = D.przechowalnia.filter(o => o.pojazdId === p.id && !o.dataWydania);
+  return `<div class="card"><div class="row"><h3 style="flex:1;margin:0">🛞 Opony na przechowaniu</h3><button class="small" onclick="go('formOpony',null,{pojazdId:'${p.id}'})">+ Przyjmij opony</button></div>
+    ${l.length ? l.map(oponyRow).join('') : '<div class="empty">Brak.</div>'}</div>`;
+}
+function vOpony() {
+  const q = oponyQ.trim().toLowerCase(), nq = norm(oponyQ);
+  const list = D.przechowalnia.filter(o => oponyAll || !o.dataWydania).filter(o => { if (!q) return true; const p = pojazd(o.pojazdId) || {}, k = klient(o.klientId) || {};
+    return [o.opis, o.miejsce, o.uwagi, k.imie, k.telefon].join(' ').toLowerCase().includes(q) || norm(p.rejestracja).includes(nq); })
+    .sort((a, b) => String(a.miejsce).localeCompare(String(b.miejsce), 'pl', { numeric: true }));
+  return `<div class="card"><div class="row"><h2 style="flex:1;margin:0">🛞 Przechowalnia opon</h2><button class="pri small" onclick="go('formOpony')">+ Przyjmij</button></div>
+    <input class="search" style="margin-top:12px" placeholder="Rejestracja, nazwisko, rozmiar, miejsce…" value="${esc(oponyQ)}" oninput="oponyQ=this.value;$('opList').innerHTML=vOponyList()">
+    <label class="chk"><input type="checkbox" ${oponyAll ? 'checked' : ''} onchange="oponyAll=this.checked;render()"> Pokaż też wydane</label>
+    <div class="stats"><span class="stat"><b>${oponyAkt().length}</b>na przechowaniu</span><span class="stat"><b>${oponyAkt().reduce((a, o) => a + (Number(o.ilosc) || 0), 0)}</b>sztuk</span></div></div>
+    <div class="card" id="opList">${list.length ? list.map(oponyRow).join('') : '<div class="empty">Nic nie znaleziono.</div>'}</div>`;
+}
+function vOponyList() { const h = vOpony(); const m = h.match(/<div class="card" id="opList">([\s\S]*)<\/div>$/); return m ? m[1] : ''; }
+function vFormOpony() {
+  const o = D.przechowalnia.find(x => x.id === view.id) || { pojazdId: view.pojazdId || '', ilosc: '4', dataPrzyjecia: today() };
+  const opts = D.pojazdy.slice().sort((a, b) => String(a.rejestracja).localeCompare(String(b.rejestracja))).map(p => { const k = klient(p.klientId) || {};
+    return `<option value="${p.id}" ${p.id === o.pojazdId ? 'selected' : ''}>${esc(p.rejestracja)} – ${esc(k.imie || '')}</option>`; }).join('');
+  return `<div class="card"><h2>${o.id ? 'Opony na przechowaniu' : 'Przyjęcie opon'}</h2>
+    <label>Pojazd / klient</label><select id="op_p">${opts}</select>
+    ${field('op_opis', 'Opony *', o.opis, 'text', 'np. Zimowe Michelin Alpin 205/55 R16, na felgach')}
+    <div class="grid">${field('op_il', 'Ilość (szt.)', o.ilosc, 'number')}${field('op_m', 'Miejsce', o.miejsce, 'text', 'np. Regał 2 / półka 3')}
+    ${field('op_d', 'Data przyjęcia', o.dataPrzyjecia, 'date')}${field('op_w', 'Data wydania', o.dataWydania, 'date')}</div>
+    ${field('op_u', 'Uwagi', o.uwagi, 'textarea', 'np. bieżnik 5 mm, jedna felga porysowana')}
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="saveOpony()">Zapisz</button><button onclick="go('opony')">Anuluj</button><span class="spacer"></span>
+    ${o.id ? `<button class="danger small" onclick="remove('Przechowalnia','${o.id}','Usunąć ten wpis?').then(ok=>ok&&go('opony'))">Usuń</button>` : ''}</div></div>`;
+}
+async function saveOpony() {
+  if (!val('op_opis')) return alert('Opisz opony.');
+  if (!$('op_p').value) return alert('Najpierw dodaj pojazd klienta.');
+  const p = pojazd($('op_p').value);
+  const o = Object.assign({}, D.przechowalnia.find(x => x.id === view.id) || {}, { pojazdId: p.id, klientId: p.klientId, opis: val('op_opis'), ilosc: val('op_il'),
+    miejsce: val('op_m'), dataPrzyjecia: val('op_d') || today(), dataWydania: val('op_w'), uwagi: val('op_u') });
+  await save('Przechowalnia', o); go('opony');
+}
+async function wydajOpony(id) {
+  const o = D.przechowalnia.find(x => x.id === id);
+  await save('Przechowalnia', Object.assign({}, o, { dataWydania: today() })); toast('Wydano'); render();
+}
+
+/* ================= Zdjęcia ================= */
+const fotki = n => { try { return JSON.parse(n.zdjecia || '[]'); } catch (e) { return []; } };
+const photoCache = {};
+async function loadPhotos() {
+  for (const el of document.querySelectorAll('#photos .ph')) {
+    const id = el.dataset.id;
+    try {
+      if (!photoCache[id]) photoCache[id] = 'data:image/jpeg;base64,' + await api('apiGetPhoto', id);
+      el.style.backgroundImage = 'url(' + photoCache[id] + ')';
+    } catch (e) { el.textContent = '?'; }
+  }
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+async function addPhotos(id, files) {
+  busy(true);
+  try {
+    for (const f of Array.from(files)) {
+      const b64 = await shrink(f);
+      const upd = JSON.parse(await api('apiUploadPhoto', id, b64));
+      const ids = fotki(upd); photoCache[ids[ids.length - 1]] = 'data:image/jpeg;base64,' + b64;
+      const i = D.naprawy.findIndex(x => x.id === id); D.naprawy[i] = upd;
+    }
+    busy(false); toast('Zdjęcie dodane'); render();
+  } catch (e) { fail(e); }
+}
+function openPhoto(nid, id) {
+  const d = document.createElement('div'); d.className = 'lightbox';
+  d.innerHTML = `<img src="${photoCache[id] || ''}"><div class="row"><button onclick="this.closest('.lightbox').remove()">Zamknij</button><span class="spacer"></span><button class="danger">Usuń zdjęcie</button></div>`;
+  d.querySelector('.danger').onclick = async () => {
+    if (!(await askOk('Usunąć to zdjęcie?'))) return;
+    busy(true);
+    try { const upd = JSON.parse(await api('apiDeletePhoto', nid, id)); const i = D.naprawy.findIndex(x => x.id === nid); D.naprawy[i] = upd; d.remove(); busy(false); render(); } catch (e) { fail(e); }
+  };
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d);
+}
+
+/* ================= Podsumowanie ================= */
+let sumM = null;
+function vPodsumowanie() {
+  if (!sumM) { const d = new Date(); sumM = [d.getFullYear(), d.getMonth()]; }
+  const key = sumM[0] + '-' + String(sumM[1] + 1).padStart(2, '0');
+  const ns = D.naprawy.filter(n => n.rodzaj !== 'wycena' && (n.data || '').startsWith(key)).sort((a, b) => b.data.localeCompare(a.data));
+  const total = ns.reduce((a, n) => a + (Number(n.suma) || 0), 0);
+  let czesci = 0, uslugi = 0; const prace = {}, kl = {};
+  ns.forEach(n => {
+    pozycje(n).forEach(x => { const v = (Number(x.ilosc) || 0) * (Number(x.cena) || 0); if (x.typ === 'Usługa') uslugi += v; else czesci += v; });
+    const t = firstLine(n.opis); prace[t] = (prace[t] || 0) + 1;
+    kl[n.klientId] = (kl[n.klientId] || 0) + (Number(n.suma) || 0);
+  });
+  const months = []; for (let i = 5; i >= 0; i--) { const d = new Date(sumM[0], sumM[1] - i, 1); const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    months.push({ l: MIES[d.getMonth()].slice(0, 3), k, v: D.naprawy.filter(n => n.rodzaj !== 'wycena' && (n.data || '').startsWith(k)).reduce((a, n) => a + (Number(n.suma) || 0), 0) }); }
+  const max = Math.max(1, ...months.map(m => m.v));
+  const topK = Object.entries(kl).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const topP = Object.entries(prace).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `<div class="card"><div class="cal-nav"><button class="small" onclick="sumMove(-1)">‹</button><h2>${MIES[sumM[1]]} ${sumM[0]}</h2><button class="small" onclick="sumMove(1)">›</button></div>
+    <div class="big">${money(total)}</div><div class="mut">przychód · ${ns.length} ${B().recGen}</div>
+    <div class="stats"><span class="stat"><b>${ns.length}</b>${B().recGen}</span><span class="stat"><b>${money(ns.length ? total / ns.length : 0)}</b>średnio</span>
+    <span class="stat"><b>${money(uslugi)}</b>usługi</span><span class="stat"><b>${money(czesci)}</b>${B().parts}</span></div></div>
+  <div class="card"><h3 style="margin-top:0">Ostatnie 6 miesięcy</h3><div class="bars">${months.map(m => `<div class="bar ${m.k === key ? 'on' : ''}"><span class="bv">${m.v ? Math.round(m.v).toLocaleString('pl-PL') : ''}</span><i style="height:${Math.max(2, m.v / max * 100)}%"></i><span>${m.l}</span></div>`).join('')}</div></div>
+  <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Najlepsi klienci</h3>${topK.length ? topK.map(([id, v]) => { const k = klient(id) || {}; return `<div class="item" onclick="go('klient','${id}')"><span class="avatar">${esc(initials(k.imie))}</span><div style="flex:1">${esc(k.imie || '—')}</div><b>${money(v)}</b></div>`; }).join('') : '<div class="empty">Brak napraw w tym miesiącu.</div>'}</div>
+  <div class="card"><h3 style="margin-top:0">Najczęstsze prace</h3>${topP.length ? topP.map(([t, c]) => `<div class="item" style="cursor:default"><div style="flex:1">${esc(t)}</div><span class="tag">${c}×</span></div>`).join('') : '<div class="empty">—</div>'}</div></div>
+  <div class="card"><h3 style="margin-top:0">${B().recs} w tym miesiącu</h3>${histList(ns, true)}</div>`;
+}
+function sumMove(n) { const d = new Date(sumM[0], sumM[1] + n, 1); sumM = [d.getFullYear(), d.getMonth()]; render(); }
+
+/* ================= Kalendarz ================= */
+const TYPY = ['Wizyta klienta', 'Do zrobienia', 'Przypomnienie', 'Notatka'];
+const MIES = ['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+let calM = null, calSel = null, calMode = 'lista', pick = { klientId: '', pojazdId: '' }, qa = null;
+
+const evSort = (a, b) => (a.data + (a.godzina || '00:00')).localeCompare(b.data + (b.godzina || '00:00'));
+const isLate = e => e.zrobione !== '1' && e.typ !== 'Notatka' && e.data < today();
+const addDays = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const dayLabel = ds => { const t = today();
+  if (ds === t) return 'Dziś'; if (ds === addDays(t, 1)) return 'Jutro'; if (ds === addDays(t, -1)) return 'Wczoraj';
+  return new Date(ds + 'T12:00:00').toLocaleDateString('pl-PL', { weekday: 'long' }); };
+const dayFull = ds => new Date(ds + 'T12:00:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+
+function evItem(e, showDate) {
+  const p = pojazd(e.pojazdId), k = klient(e.klientId), late = isLate(e);
+  const who = [p ? `${oid(p)}` : '', k ? esc(k.imie) : ''].filter(Boolean).join(' ');
+  return `<div class="ev ${e.zrobione === '1' ? 'done' : ''}">
+    <button class="tick" onclick="toggleDone('${e.id}')" title="Zrobione">${e.zrobione === '1' ? '✓' : ''}</button>
+    <div class="body" onclick="go('formTermin','${e.id}')">
+      <div class="t"><span class="time">${showDate ? esc(dayLabel(e.data) === 'Dziś' ? 'Dziś' : fmtDate(e.data)) + ' ' : ''}${esc(e.godzina || (showDate ? '' : 'cały dzień'))}</span> ${esc(e.tytul)}</div>
+      <div class="row" style="gap:6px;margin-top:3px"><span class="tag ${late ? 'late' : ''}">${late ? 'Zaległe · ' : ''}${esc(e.typ)}</span>${who ? '<span class="mut">' + who + '</span>' : ''}</div>
+      ${e.notatki ? `<div class="mut pre">${esc(e.notatki)}</div>` : ''}
+    </div>
+    ${late ? `<button class="mv small" onclick="moveEv('${e.id}',today(),1)" title="Przenieś na jutro">→ Jutro</button>` : ''}</div>`;
+}
+
+async function toggleDone(id) {
+  const e = D.kalendarz.find(x => x.id === id);
+  await save('Kalendarz', Object.assign({}, e, { zrobione: e.zrobione === '1' ? '0' : '1' }));
+  render();
+}
+async function moveEv(id, from, n) {
+  const e = D.kalendarz.find(x => x.id === id);
+  await save('Kalendarz', Object.assign({}, e, { data: addDays(from, n) }));
+  render();
+}
+
+function todayCard() {
+  const t = today();
+  const late = D.kalendarz.filter(isLate).sort(evSort);
+  const td = D.kalendarz.filter(e => e.data === t).sort(evSort);
+  if (!late.length && !td.length) return '';
+  return `<div class="card"><div class="row"><h3 style="flex:1;margin:0">Dziś${late.length ? ' i zaległe' : ''}</h3>
+    <button class="small" onclick="go('kalendarz')">Kalendarz</button></div>
+    ${late.map(e => evItem(e, true)).join('')}${td.map(e => evItem(e, false)).join('')}</div>`;
+}
+
+function eventsCard(filter, preset) {
+  const list = D.kalendarz.filter(filter).filter(e => e.data >= today() || isLate(e)).sort(evSort);
+  return `<div class="card"><div class="row"><h3 style="flex:1;margin:0">Terminy</h3>
+    <button class="small" onclick="go('formTermin',null,${esc(JSON.stringify({ preset: preset }))})">+ Termin</button></div>
+    ${list.length ? list.map(e => evItem(e, true)).join('') : '<div class="empty">Brak zaplanowanych terminów.</div>'}</div>`;
+}
+
+/* ---------- Szybkie dodawanie: "jutro 10:00 KNT12345 rozrząd" ---------- */
+const DNI = [['niedziel', 'nd', 'niedz'], ['poniedział', 'poniedzial', 'pon', 'pn'], ['wtor', 'wt'], ['środ', 'srod', 'śr', 'sr'], ['czwart', 'czw'], ['piąt', 'piatek', 'pt'], ['sobot', 'sob']];
+function parseQuick(txt) {
+  const t = today(); let rest = ' ' + txt + ' ', data = '', godz = '';
+  const cut = re => { const m = rest.match(re); if (m) rest = rest.replace(m[0], ' '); return m; };
+  let m;
+  if (cut(/\s(dziś|dzis|dzisiaj)\s/i)) data = t;
+  else if (cut(/\s(pojutrze)\s/i)) data = addDays(t, 2);
+  else if (cut(/\s(jutro)\s/i)) data = addDays(t, 1);
+  else if ((m = cut(/\sza\s+(\d+)\s+(dni|dzień|dzien|tydz\w*|tygodni\w*)\s/i))) data = addDays(t, Number(m[1]) * (/^ty/i.test(m[2]) ? 7 : 1));
+  else if ((m = cut(/\s(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?\s/))) {
+    let y = m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : new Date().getFullYear();
+    let ds = y + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+    if (!m[3] && ds < t) ds = (y + 1) + ds.slice(4);
+    data = ds;
+  } else {
+    for (let i = 0; i < 7 && !data; i++) for (const [j, w] of DNI[i].entries()) {
+      const re = new RegExp('\\s(w\\s+|we\\s+)?' + w + (j === 0 || w.length > 5 ? '[^\\s]*' : '\\.?') + '\\s', 'i');
+      if (cut(re)) { const now = new Date(t + 'T12:00:00'); let diff = (i - now.getDay() + 7) % 7; if (diff === 0) diff = 7; data = addDays(t, diff); break; }
+    }
+  }
+  if ((m = cut(/\s(?:o\s+|godz\.?\s*)?(\d{1,2})[:.](\d{2})\s/i))) godz = String(m[1]).padStart(2, '0') + ':' + m[2];
+  else if ((m = cut(/\s(?:o|godz\.?)\s*(\d{1,2})\s/i))) godz = String(m[1]).padStart(2, '0') + ':00';
+  // pojazd po numerze rejestracyjnym (także z spacją w środku)
+  let pojazdId = '', klientId = '';
+  const flat = norm(rest);
+  const car = D.pojazdy.filter(p => norm(p.rejestracja).length >= 4 && flat.includes(norm(p.rejestracja))).sort((a, b) => b.rejestracja.length - a.rejestracja.length)[0]
+    || D.pojazdy.find(p => rest.split(/\s+/).some(w => norm(w).length >= 4 && norm(p.rejestracja).startsWith(norm(w)) && /\d/.test(w)));
+  if (car) {
+    pojazdId = car.id; klientId = car.klientId;
+    const parts = car.rejestracja.split(/\s+/);
+    rest = rest.replace(new RegExp(parts.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*'), 'i'), ' ');
+    rest.split(/\s+/).forEach(w => { if (w && /\d/.test(w) && norm(car.rejestracja).startsWith(norm(w))) rest = rest.replace(w, ' '); });
+  } else {
+    const wre = w => new RegExp('(^|\\s)' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)', 'i');
+    const sc = D.klienci.map(k => ({ k, n: (k.imie || '').split(/\s+/).filter(w => w.length >= 3 && wre(w).test(rest)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+    const k = sc.length && (sc.length === 1 || sc[0].n > sc[1].n) ? sc[0].k : null;
+    if (k) { klientId = k.id;
+      k.imie.split(/\s+/).forEach(w => { if (w.length >= 3) rest = rest.replace(new RegExp('(^|\\s)' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=\\s|$)', 'i'), ' '); });
+      const ps = D.pojazdy.filter(p => p.klientId === k.id); if (ps.length === 1) pojazdId = ps[0].id; }
+  }
+  const tytul = rest.replace(/\s+/g, ' ').trim().replace(/^[-–,:]\s*/, '');
+  return { data: data || calSel || t, godzina: godz, pojazdId, klientId, tytul: tytul ? tytul[0].toUpperCase() + tytul.slice(1) : '' };
+}
+function qaPreview(v) {
+  qa = v.trim() ? parseQuick(v) : null;
+  const el = $('qaPrev'); if (!el) return;
+  if (!qa) { el.innerHTML = 'Wpisz np.: <i>' + esc(B().qa) + '</i> · <i>12.12 zamówić materiał</i> · <i>za 3 dni oddzwonić</i>'; return; }
+  const p = pojazd(qa.pojazdId), k = klient(qa.klientId);
+  el.innerHTML = `<span class="tag">${esc(dayLabel(qa.data))}, ${esc(dayFull(qa.data))}</span><span class="tag">${esc(qa.godzina || 'cały dzień')}</span>
+    ${p ? `${oid(p)}` : ''}${k ? `<span>${esc(k.imie)}</span>` : ''}<b>${esc(qa.tytul || '…')}</b>`;
+}
+async function qaSave() {
+  if (!qa || !qa.tytul) return alert('Wpisz, co jest do zrobienia.');
+  const e = Object.assign({ typ: qa.pojazdId || qa.klientId ? 'Wizyta klienta' : 'Do zrobienia', czas: '60', zrobione: '0', notatki: '' }, qa);
+  const saved = await save('Kalendarz', e);
+  calSel = saved.data; calM = null; qa = null; render();
+}
+function qaMore() { const v = $('qaIn').value; go('formTermin', null, { preset: v.trim() ? parseQuick(v) : { data: calSel } }); }
+
+function vKalendarz() {
+  const t = today();
+  if (!calSel) calSel = t;
+  if (!calM) { const d = new Date(calSel + 'T12:00:00'); calM = [d.getFullYear(), d.getMonth()]; }
+  const late = D.kalendarz.filter(isLate).sort(evSort);
+  const quick = `<div class="card">
+    <div class="qa"><input id="qaIn" placeholder="Szybko dodaj: ${esc(B().qa)}" autocomplete="off" oninput="qaPreview(this.value)" onkeydown="if(event.key==='Enter')qaSave()">
+    <button class="pri" onclick="qaSave()">Dodaj</button></div>
+    <div class="qa-prev" id="qaPrev"></div>
+    <div class="row" style="margin-top:8px"><button class="small" onclick="qaMore()">Więcej opcji…</button><span class="spacer"></span>
+    <span class="seg"><button class="${calMode === 'lista' ? 'on' : ''}" onclick="calMode='lista';render()">Lista</button><button class="${calMode === 'mies' ? 'on' : ''}" onclick="calMode='mies';render()">Miesiąc</button></span></div></div>`;
+  const lateCard = late.length ? `<div class="card"><h3 style="margin-top:0;color:var(--red)">Zaległe – niezrobione (${late.length})</h3>${late.map(e => evItem(e, true)).join('')}</div>` : '';
+  if (calMode === 'lista') {
+    let html = '';
+    for (let i = 0; i < 14; i++) {
+      const ds = addDays(t, i), evs = D.kalendarz.filter(e => e.data === ds).sort(evSort);
+      if (!evs.length && i > 1) continue;
+      html += `<div class="day-h ${i === 0 ? 'today' : ''}"><b>${esc(dayLabel(ds)[0].toUpperCase() + dayLabel(ds).slice(1))}</b><span class="mut">${esc(dayFull(ds))}</span><span class="spacer"></span>
+        <button class="small" style="padding:3px 9px" onclick="calSel='${ds}';go('formTermin',null,{preset:{data:'${ds}'}})">+</button></div>
+        ${evs.length ? evs.map(e => evItem(e, false)).join('') : '<div class="empty">Wolne</div>'}`;
+    }
+    const later = D.kalendarz.filter(e => e.data >= addDays(t, 14)).sort(evSort);
+    return quick + lateCard + `<div class="card"><h3 style="margin:0">Najbliższe 2 tygodnie</h3>${html}
+      ${later.length ? `<div class="day-h"><b>Później</b></div>${later.slice(0, 20).map(e => evItem(e, true)).join('')}` : ''}</div>`;
+  }
+  const first = new Date(calM[0], calM[1], 1);
+  const start = new Date(calM[0], calM[1], 1 - (first.getDay() + 6) % 7);
+  let cells = ['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(d => `<div class="dn">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const ds = ymd(d);
+    const evs = D.kalendarz.filter(e => e.data === ds);
+    const cls = [d.getMonth() !== calM[1] ? 'out' : '', ds === t ? 'td' : '', ds === calSel ? 'sel' : '', evs.length ? 'has' : ''].join(' ');
+    cells += `<button class="${cls}" onclick="calSel='${ds}';render()">${d.getDate()}<span class="dots">${evs.slice(0, 4).map(e => `<i class="${e.zrobione === '1' ? 'done' : isLate(e) ? 'late' : ''}"></i>`).join('')}</span></button>`;
+    if (i >= 34 && d.getMonth() !== calM[1] && (i + 1) % 7 === 0) break;
+  }
+  const day = D.kalendarz.filter(e => e.data === calSel).sort(evSort);
+  return quick + `<div class="card">
+    <div class="cal-nav"><button class="small" onclick="calMove(-1)">‹</button><h2>${MIES[calM[1]]} ${calM[0]}</h2>
+    <button class="small" onclick="calSel=today();calM=null;render()">Dziś</button><button class="small" onclick="calMove(1)">›</button></div>
+    <div class="cal">${cells}</div></div>
+  <div class="card"><div class="row"><h3 style="flex:1;margin:0">${esc(dayLabel(calSel))}, ${esc(dayFull(calSel))}</h3>
+    <button class="pri small" onclick="go('formTermin',null,{preset:{data:calSel}})">+ Dodaj</button></div>
+    ${day.length ? day.map(e => evItem(e, false)).join('') : '<div class="empty">Nic zaplanowanego.</div>'}</div>` + lateCard;
+}
+function calMove(n) { const d = new Date(calM[0], calM[1] + n, 1); calM = [d.getFullYear(), d.getMonth()]; render(); }
+
+/* ---------- Formularz terminu ---------- */
+function vFormTermin() {
+  const e = D.kalendarz.find(x => x.id === view.id) || Object.assign({ data: today(), typ: 'Wizyta klienta', czas: '60' }, view.preset || {});
+  pick = { klientId: e.klientId || '', pojazdId: e.pojazdId || '' };
+  const opt = (arr, cur) => arr.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`; }).join('');
+  const t = today();
+  const dChips = [['Dziś', t], ['Jutro', addDays(t, 1)], ['Pojutrze', addDays(t, 2)], ['Za tydzień', addDays(t, 7)]];
+  const hChips = ['', '08:00', '09:00', '10:00', '12:00', '14:00', '16:00'];
+  return `<div class="card"><h2>${e.id ? 'Edytuj termin' : 'Nowy termin'}</h2>
+    ${field('f_tyt', 'Co? *', e.tytul, 'text', 'np. Wymiana rozrządu, zamówić klocki, oddzwonić…')}
+    <label>Klient / ${B().obj.toLowerCase()} (wpisz nazwisko, telefon lub ${esc(B().f[0].l.toLowerCase())})</label>
+    <div class="pick"><input id="f_who" autocomplete="off" placeholder="np. Kowal…" oninput="whoSearch(this.value)" onblur="setTimeout(()=>{const s=$('sugg');if(s)s.innerHTML=''},200)"><div class="sugg" id="sugg"></div></div>
+    <div id="picked"></div>
+    <label>Kiedy?</label>
+    <div class="chips" id="dChips">${dChips.map(([l, v]) => `<button type="button" data-v="${v}" onclick="$('f_data').value='${v}';chipsOn()">${l}</button>`).join('')}</div>
+    <input id="f_data" type="date" value="${esc(e.data)}" style="margin-top:8px" oninput="chipsOn()">
+    <label>O której?</label>
+    <div class="chips" id="hChips">${hChips.map(h => `<button type="button" data-v="${h}" onclick="$('f_godz').value='${h}';toggleTime()">${h || 'Cały dzień'}</button>`).join('')}</div>
+    <div class="grid">
+      <div><input id="f_godz" type="time" value="${esc(e.godzina)}" style="margin-top:8px" oninput="toggleTime()"></div>
+      <div id="czasBox"><select id="f_czas" style="margin-top:8px">${opt([['30','30 min'],['60','1 godz.'],['90','1,5 godz.'],['120','2 godz.'],['180','3 godz.'],['240','4 godz.'],['480','cały dzień pracy']], e.czas || '60')}</select></div>
+    </div>
+    <label>Rodzaj</label><div class="chips" id="tChips">${TYPY.map(x => `<button type="button" data-v="${x}" onclick="$('f_typ').value='${x}';chipsOn()">${x}</button>`).join('')}</div>
+    <input type="hidden" id="f_typ" value="${esc(e.typ || 'Wizyta klienta')}">
+    ${field('f_not', 'Notatki', e.notatki, 'textarea', 'np. Klient przywiezie własne części. Zadzwonić dzień wcześniej.')}
+    <label class="chk"><input type="checkbox" id="f_done" ${e.zrobione === '1' ? 'checked' : ''}> Zrobione</label>
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="saveTermin()">Zapisz</button><button onclick="history_back()">Anuluj</button>
+    <span class="spacer"></span>${e.id ? `<button class="small" onclick="dupTermin()">Kopiuj</button><button class="danger small" onclick="remove('Kalendarz','${e.id}','Usunąć ten termin?').then(ok=>ok&&go('kalendarz'))">Usuń</button>` : ''}</div></div>`;
+}
+function chipsOn() {
+  [['dChips', 'f_data'], ['hChips', 'f_godz'], ['tChips', 'f_typ']].forEach(([c, f]) => {
+    const box = $(c), v = $(f) && $(f).value; if (!box) return;
+    box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  });
+}
+function toggleTime() {
+  const has = !!$('f_godz').value;
+  $('czasBox').style.display = has ? '' : 'none';
+  chipsOn();
+}
+function whoSearch(q) {
+  const s = $('sugg'); q = q.trim();
+  if (q.length < 1) { s.innerHTML = ''; return; }
+  const nq = norm(q), lq = q.toLowerCase(), out = [];
+  D.pojazdy.forEach(p => { const k = klient(p.klientId) || {};
+    if (norm(p.rejestracja).includes(nq) || norm(p.vin).includes(nq) || carName(p).toLowerCase().includes(lq) || (k.imie || '').toLowerCase().includes(lq) || (nq.length > 2 && norm(k.telefon).includes(nq)))
+      out.push({ klientId: p.klientId, pojazdId: p.id, html: `${oid(p)} ${esc(carName(p))} <span class="mut">· ${esc(k.imie || '')}</span>` }); });
+  D.klienci.forEach(k => { if (!D.pojazdy.some(p => p.klientId === k.id) && ((k.imie || '').toLowerCase().includes(lq) || (nq.length > 2 && norm(k.telefon).includes(nq))))
+      out.push({ klientId: k.id, pojazdId: '', html: `<b>${esc(k.imie)}</b> <span class="mut">${esc(k.telefon)}</span>` }); });
+  window._sugg = out.slice(0, 8);
+  s.innerHTML = window._sugg.length ? window._sugg.map((o, i) => `<div onmousedown="choose(${i})">${o.html}</div>`).join('') : '<div class="mut">Brak – najpierw dodaj klienta w bazie</div>';
+}
+function choose(i) { const o = window._sugg[i]; if (!o) return; pick = { klientId: o.klientId, pojazdId: o.pojazdId }; $('f_who').value = ''; $('sugg').innerHTML = ''; renderPick(); }
+function renderPick() {
+  const p = pojazd(pick.pojazdId), k = klient(pick.klientId), el = $('picked');
+  if (!el) return;
+  el.innerHTML = (p || k) ? `<span class="chip">${p ? `${oid(p)} ${esc(carName(p))}` : ''} ${k ? '<b>' + esc(k.imie) + '</b> ' + esc(k.telefon || '') : ''}
+    <button class="small" onclick="pick={klientId:'',pojazdId:''};renderPick()">✕</button></span>` : '';
+  $('f_who').style.display = (p || k) ? 'none' : '';
+}
+function formTermin() {
+  return { tytul: val('f_tyt'), typ: $('f_typ').value, data: val('f_data') || today(), godzina: $('f_godz').value,
+    czas: $('f_czas').value, notatki: val('f_not'), zrobione: $('f_done').checked ? '1' : '0', klientId: pick.klientId, pojazdId: pick.pojazdId };
+}
+async function saveTermin() {
+  if (!val('f_tyt')) return alert('Wpisz, co jest do zrobienia.');
+  const base = D.kalendarz.find(x => x.id === view.id) || {};
+  const saved = await save('Kalendarz', Object.assign({}, base, formTermin()));
+  calSel = saved.data; calM = null;
+  go('kalendarz');
+}
+function dupTermin() { const f = formTermin(); f.zrobione = '0'; go('formTermin', null, { preset: f }); toast('Kopia – zmień datę i zapisz'); }
+
+/* ================= Wydruk ================= */
+function printDoc(id) {
+  const n = naprawa(id), p = pojazd(n.pojazdId) || {}, k = klient(n.klientId) || {}, u = D.ust, it = pozycje(n), isW = n.rodzaj === 'wycena', pm = pomiaryOf(n), sl = saldo(p);
+  $('print').innerHTML = `<div class="doc">
+    <div class="top"><div><h1>${esc(u.nazwa || '')}</h1>
+      <div>${esc(u.wlasciciel || '')}</div><div>${esc(u.adres || '')}</div>
+      <div>${u.nip ? 'NIP: ' + esc(u.nip) : ''} ${u.telefon ? ' · tel. ' + esc(u.telefon) : ''}</div>
+      <div>${esc(u.email || '')}</div></div>
+      <div style="text-align:right"><h1>${isW ? 'WYCENA /<br>KOSZTORYS' : (pm.rows.length ? 'PROTOKÓŁ<br>WYKONANIA PRAC' : 'POTWIERDZENIE<br>WYKONANIA USŁUGI')}</h1>
+      <div style="font-size:15px;margin-top:4px">Nr <b>${esc(n.numer)}</b></div><div>Data: ${fmtDate(n.data)}</div></div></div>
+    <div class="boxes">
+      <div class="box"><b>Klient</b>${esc(k.imie)}<br>${esc(k.adres || '')}${k.nip ? '<br>NIP: ' + esc(k.nip) : ''}${k.telefon ? '<br>tel. ' + esc(k.telefon) : ''}</div>
+      <div class="box"><b>${B().obj}</b>${B().f.filter(x => p[x.k]).map(x => esc(x.l) + ': ' + (x.k === 'rejestracja' ? '<strong>' + esc(p[x.k]) + '</strong>' : esc(x.t === 'date' ? fmtDate(p[x.k]) : p[x.k]))).join('<br>')}${n.przebieg && B().km ? '<br>' + B().km + ': ' + esc(n.przebieg) + ' ' + B().kmUnit : ''}</div>
+    </div>
+    <div class="box" style="margin-bottom:14px"><b>${isW ? 'Zakres prac' : 'Wykonane prace'}</b><div class="pre">${esc(n.opis)}</div></div>
+    ${it.length ? itemsTable(it) : ''}
+    <div style="text-align:right;font-size:16px;margin-top:10px">${isW ? 'Szacunkowy koszt (brutto)' : 'Razem (brutto)'}: <b>${money(n.suma)}</b></div>
+    ${isW ? '<div style="text-align:right">Wycena ważna 14 dni. Ostateczny koszt może się zmienić po uzgodnieniu z klientem.</div>' : `<div style="text-align:right">Forma płatności: ${esc(n.platnosc || '')}</div>`}
+    ${!isW && n.wplata ? `<div style="text-align:right">Wpłata przy tym wpisie: <b>${money(n.wplata)}</b></div>` : ''}
+    ${!isW && B().zaliczki && Number(p.wartosc) ? `<div style="text-align:right">Wartość zamówienia: ${money(p.wartosc)} · wpłacono łącznie: ${money(sl.wpl)} · <b>pozostało do zapłaty: ${money(sl.zost)}</b></div>` : ''}
+    ${pm.rows.length ? `<div style="margin-top:14px"><b>Protokół pomiarów</b>${pomiaryTable(pm)}</div>` : ''}
+    ${u.konto ? `<div style="text-align:right">Nr konta: ${esc(u.konto)}</div>` : ''}
+    ${n.uwagi ? `<div class="box" style="margin-top:14px"><b>Zalecenia / uwagi</b><div class="pre">${esc(n.uwagi)}</div></div>` : ''}
+    <div class="sign"><div>Podpis wykonawcy</div><div>${isW ? 'Akceptacja klienta' : 'Podpis klienta (' + B().odbior + ')'}</div></div>
+    ${u.stopka ? `<p style="margin-top:24px;font-size:11px;color:#333" class="pre">${esc(u.stopka)}</p>` : ''}
+    <p style="font-size:10px;color:#666;margin-top:16px">Dokument nie jest fakturą VAT.</p>
+  </div>`;
+  setTimeout(() => window.print(), 100);
+}
+
+(async () => {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  await load(); syncUI();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
